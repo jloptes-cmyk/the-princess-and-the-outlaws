@@ -1,0 +1,46 @@
+name: Import approved graphics
+on:
+  push:
+    branches: [main]
+    paths: ['the-princess-and-the-outlaws-recursos.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-approved-graphics
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and extract approved assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          archive = Path('the-princess-and-the-outlaws-recursos.zip')
+          expected = {'assets/'+n+'.webp' for n in 'forest archer-full wolf castle-open provisions thief-full pit logo-es dungeon healing blacksmith-full victory bear thief bell story defeat roderic aleria horn mace castle-closed blacksmith life archer brumark logo-en edward'.split()}
+          expected.update({'assets/icon-192.png','assets/icon-512.png','references/defeat-approved-es.webp','references/victory-approved-es.webp','references/story-approved-es.webp'})
+          with ZipFile(archive) as z:
+              assert z.testzip() is None, 'Damaged archive'
+              assert expected <= set(z.namelist()), 'Missing expected graphics'
+              for name in sorted(expected):
+                  info = z.getinfo(name)
+                  assert 0 < info.file_size < 10_000_000
+                  data = z.read(info)
+                  assert (name.endswith('.png') and data.startswith(b'\x89PNG\r\n\x1a\n')) or (name.endswith('.webp') and data[:4] == b'RIFF' and data[8:12] == b'WEBP'), name
+                  p = Path(name)
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(data)
+          print(f'Imported {len(expected)} files')
+          PY
+      - name: Commit graphics
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets references
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import approved game graphics"
+          git push origin HEAD:main
