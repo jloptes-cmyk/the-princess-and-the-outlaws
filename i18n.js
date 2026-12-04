@@ -36,11 +36,16 @@ function transparentLogo(src){
  logoCache.set(src,job);return job;
 }
 function fixBrandImages(){
- const src='./assets/logo-'+lang+'.webp';
+ const src=lang==='en'?'./assets/logo-en-transparent.webp':'./assets/logo-es.webp';
  document.querySelectorAll('img.brand-image').forEach(el=>{
   if(el.dataset.logoClean===src)return;
   el.dataset.logoClean=src;
   el.style.visibility='hidden';
+  if(lang==='en'){
+   el.src=src;
+   el.style.visibility='';
+   return;
+  }
   transparentLogo(src).then(url=>{el.src=url;el.style.visibility='';},()=>{el.src=src;el.style.visibility='';});
  });
 }
