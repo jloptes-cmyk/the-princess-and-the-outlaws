@@ -1,2 +1,2 @@
-# Approved art
-Place the contents of the assets directory from the approved graphics ZIP here. Filenames are already mapped in index.html. The original tile atlas is referenced temporarily during the prototype. New art is not included until uploaded.
+# Game art
+All runtime art is hosted in this repository. The approved ZIP provides the 30 new assets; shared-atlas.png preserves the original artwork reused by the prototype (including the princess, terrain and common objects). The legacy atlas must be reviewed before a commercial release. The three full-resolution approved reference illustrations are in /references.
