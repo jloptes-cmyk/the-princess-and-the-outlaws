@@ -1,0 +1,579 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#324e3c"><link rel="manifest" href="./manifest.webmanifest?v=1"><link rel="icon" href="./assets/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="./assets/icon-192.png"><title>La princesa y los forajidos</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fbf3df,#d8c8a6);color:#493d2a;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}main{max-width:650px;margin:auto;padding:12px 10px 24px}h1{font:bold clamp(24px,5.6vw,37px) Georgia,serif;text-align:center;color:#354d37;margin:4px 0}header{text-align:center;margin:0 0 10px}header small{font-size:11px;letter-spacing:2px;color:#816b43}header p{margin:4px;font-size:12px}button,select{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible{outline:3px solid #f5b745}#heroes{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:5px;margin-bottom:7px}.hero{border:2px solid transparent;background:#fff9e9;border-radius:10px;text-align:center;padding:6px 2px;min-width:0}.hero.active{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.hero.dead{opacity:.65}.avatar{font-size:25px;line-height:1.1}.hero b{display:block;color:var(--c);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp{font-size:clamp(12px,3vw,19px);letter-spacing:-1px;white-space:nowrap}.hero small{display:block;font-size:10px;color:#796b51;min-height:12px}.turn{background:#324e3c;color:#fff9e9;padding:8px 10px;border-radius:10px;display:flex;align-items:center;gap:7px;margin-bottom:7px}.turn div:first-child{flex:1}.turn b{display:block;font-size:16px}.turn small{font-size:12px}.die{font-size:40px;line-height:1;min-width:42px;text-align:center}.btn{border:0;border-radius:9px;background:#42694c;color:white;font-weight:800;padding:10px;min-height:44px}.btn:disabled{opacity:.45}.roll{background:#f6d789;color:#4f3918;white-space:nowrap}.frame{border:3px solid #90794b;background:#596b4e;border-radius:12px;padding:4px;box-shadow:0 4px 10px #45371922}#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;aspect-ratio:1}.tile{aspect-ratio:1;min-width:0;position:relative;display:grid;place-items:center;border:1px solid #98a77a;border-radius:4px;background:#e1e8b7;font-size:clamp(14px,4.6vw,29px);line-height:1;padding:0}.tile.hidden{background:repeating-linear-gradient(135deg,#a7b48a,#a7b48a 7px,#b2bf99 7px,#b2bf99 14px);color:#617a50;font-family:Georgia,serif;font-weight:bold}.tile.object{background:#f4e0a5;border-color:#c9a156}.tile.danger{background:#edc3ac;border-color:#b75e48}.tile.machine{background:#c5b8bf;border-color:#79546a}.tile.heart{background:#f6d9d8}.tile.valid{border:2px solid #ffe25f;box-shadow:inset 0 0 0 1px #a57518,0 0 0 1px #f5cc56;z-index:2}.tile.current{outline:2px solid white;z-index:3}.tile:disabled{opacity:1}.tile.valid:active{transform:scale(.92)}.tokens{position:absolute;bottom:1px;right:1px;left:1px;display:flex;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}.token{border-radius:50%;background:var(--c);color:#fff;border:1px solid white;width:clamp(13px,3.6vw,22px);height:clamp(13px,3.6vw,22px);display:grid;place-items:center;font-size:clamp(9px,2.6vw,15px);box-shadow:0 1px 2px #0005}.token.dead{filter:grayscale(1)}.mission{margin-top:9px;padding:9px;background:#fff9e9;border:1px solid #cbb78e;border-radius:12px}.missionhead{display:flex;justify-content:space-between;font-weight:900;color:#4d5435}.bar{height:6px;background:#e2d8c1;border-radius:20px;margin:6px 0 8px;overflow:hidden}.bar i{display:block;background:#63894f;height:100%;transition:width .2s}:is(#goals,#usableItems){display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}:is(#goals,#usableItems) .goal{position:relative;aspect-ratio:1;border:1px solid #d5cbb6;border-radius:6px;background:#e7e1d4;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}:is(#goals,#usableItems) .goal span{font-size:clamp(15px,5.1vw,31px);filter:grayscale(1);opacity:.48}:is(#goals,#usableItems) .goal.done{background:#d4e9bc;border-color:#80a46b}:is(#goals,#usableItems) .goal.done span{filter:none;opacity:1}:is(#goals,#usableItems) .goal small{font-size:clamp(7px,1.6vw,10px);line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#goals,#usableItems) .goal em{position:absolute;right:2px;top:0;font-style:normal;font-size:11px;font-weight:bold;color:#2d7638}#message{background:#fff9e9;border-radius:9px;padding:9px;min-height:42px;text-align:center;font-weight:650;font-size:13px;margin:8px 0;display:grid;place-items:center}.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.share{background:#a34f65}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.minor{border:1px solid #b8a780;color:#635439;background:#f3e9d2;border-radius:7px;padding:8px;font-size:12px}.quiet{font-size:11px;color:#776a52}details{font-size:13px;background:#f8efd9;padding:10px;border-radius:10px;margin-top:8px;line-height:1.5}summary{font-weight:bold;cursor:pointer}.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#17291dcc;padding:16px;z-index:20}.overlay[hidden]{display:none}.dialog{width:min(100%,440px);background:#fff9e9;border:2px solid #c9a05b;border-radius:18px;padding:20px;text-align:center;box-shadow:0 14px 60px #0004;max-height:92vh;overflow:auto}.dialog h2{font:bold 24px Georgia,serif;color:#38583e;margin:6px 0 10px}.dialog p{font-size:14px;line-height:1.5}.dialog .btn{width:100%;margin-top:8px}.dialog select{width:100%;padding:12px;border-radius:8px;border:1px solid #b7a474;background:white}.choices{display:grid;gap:5px;margin:8px 0}.choices button{border:1px solid #c9b897;background:#f5ebd5;border-radius:8px;padding:10px;font-weight:bold}.big{font-size:54px}.pulse{animation:pulse .35s ease}@keyframes pulse{50%{transform:scale(1.03)}}@media(min-width:700px){main{padding:16px}.frame{padding:8px}.tile{border-radius:7px}.hero{padding:9px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Distribución vertical y horizontal adaptativa */
+main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "heroes" "turn" "board" "mission" "message" "controls" "footer" "rules"}
+.left-panel,.right-panel{display:contents}
+header{grid-area:title}#heroes{grid-area:heroes}.turn{grid-area:turn}.frame{grid-area:board}.mission{grid-area:mission}#message{grid-area:message}.controls{grid-area:controls}.footer{grid-area:footer}details{grid-area:rules}
+@media (orientation:landscape) and (min-width:600px){
+  main{--board-size:min(calc(100vh - 24px),calc(100vw - clamp(320px,38vw,480px)));--board-size:min(calc(100dvh - 24px),calc(100vw - clamp(320px,38vw,480px)));width:100%;max-width:1600px;min-height:100vh;min-height:100dvh;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) minmax(0,var(--board-size)) minmax(0,1.13fr);grid-template-areas:"left board right";gap:clamp(6px,1vw,15px);align-items:center}
+  .left-panel,.right-panel{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:2px}
+  .left-panel{grid-area:left}.right-panel{grid-area:right}
+  header{margin:0}header small{font-size:9px;letter-spacing:1.2px}h1{font-size:clamp(18px,2.4vw,32px);line-height:1.05}header p{font-size:11px;margin:3px 0}
+  #heroes{grid-template-columns:minmax(0,1fr);gap:5px;margin:0}.hero{padding:6px 4px;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-areas:"avatar name" "avatar health" "avatar state";text-align:left;align-items:center;column-gap:4px}.hero .avatar{grid-area:avatar;font-size:27px;text-align:center}.hero b{grid-area:name;font-size:clamp(11px,1.35vw,15px)}.hero .hp{grid-area:health;font-size:clamp(12px,1.6vw,19px);letter-spacing:-1px}.hero small{grid-area:state;min-height:0;font-size:10px}
+  .turn{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:6px 7px}.turn b{font-size:clamp(12px,1.4vw,16px)}.turn small{font-size:11px}.die{font-size:36px;min-width:36px}.roll{grid-column:1/-1;min-height:36px;padding:6px;font-size:13px}.controls{grid-template-columns:minmax(0,1fr);gap:5px;order:2}.controls .btn{font-size:13px;min-height:36px;padding:7px 4px}#message{margin:0;padding:6px;font-size:11px;min-height:30px;order:3}
+  .frame{width:100%;min-width:0;align-self:center;padding:clamp(3px,.5vw,7px)}#board{width:100%;gap:clamp(2px,.3vw,4px)}.tile{font-size:clamp(13px,calc(var(--board-size) / 17),32px);border-radius:4px}.token{width:clamp(12px,calc(var(--board-size) / 24),23px);height:clamp(12px,calc(var(--board-size) / 24),23px);font-size:clamp(9px,calc(var(--board-size) / 33),15px)}
+  .mission{margin:0;padding:7px}.missionhead{font-size:clamp(12px,1.5vw,17px);gap:4px}.bar{margin:5px 0 7px}:is(#goals,#usableItems){grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}:is(#goals,#usableItems) .goal span{font-size:clamp(16px,2.5vw,32px)}:is(#goals,#usableItems) .goal small{font-size:clamp(7px,.85vw,11px)}.footer{margin:0;flex-wrap:wrap;justify-content:center;gap:4px}.footer .quiet{font-size:10px;text-align:center}.minor{padding:6px 8px}details{margin:0;padding:7px;font-size:11px}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){
+  .left-panel,.right-panel{gap:4px}header small,header p{display:none}h1{font-size:clamp(15px,2.2vw,23px);margin:0 0 2px}
+  #heroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.hero{display:flex;flex-direction:column;gap:1px;align-items:center;text-align:center;padding:3px 1px}.hero .avatar{font-size:20px}.hero b{font-size:10px;max-width:100%}.hero .hp{font-size:12px}.hero small{font-size:8px;line-height:1}
+  .turn{padding:4px;gap:2px}.turn small{font-size:10px}.die{font-size:27px;min-width:28px}.roll,.controls .btn{min-height:31px;padding:4px;font-size:11px}.controls{gap:3px}#message{font-size:10px;min-height:25px;padding:4px}
+  .mission{padding:5px}:is(#goals,#usableItems){gap:3px}:is(#goals,#usableItems) .goal{aspect-ratio:auto;min-height:0;height:clamp(33px,calc((100vh - 82px)/4),61px);height:clamp(33px,calc((100dvh - 82px)/4),61px)}:is(#goals,#usableItems) .goal span{font-size:clamp(15px,4.8vh,25px)}:is(#goals,#usableItems) .goal small{font-size:8px}.footer .quiet{display:none}details{font-size:10px;padding:5px}
+}
+
+/* Selección de héroes y nombres de jugadores */
+.player-name{display:block;color:#6d614b;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2;margin:1px 0 2px}
+.player-setup{display:grid;gap:7px;margin-top:10px;text-align:left}
+.setup-player{display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:8px;background:#f7efd9;border:1px solid #d8c9a9;border-left:4px solid var(--c);border-radius:9px;padding:7px}
+.setup-avatar{font-size:33px;text-align:center}
+.setup-fields{display:grid;gap:4px;min-width:0}
+.setup-fields label{font-size:11px;color:#78694c;font-weight:750}
+.dialog .setup-fields select,.setup-fields input{width:100%;min-width:0;border:1px solid #b7a474;background:#fffdf6;border-radius:7px;padding:7px;font:inherit;font-size:16px;color:#493d2a;min-height:38px}
+.setup-crown{font-size:32px;line-height:1}
+@media (orientation:landscape) and (min-width:600px){.hero{grid-template-areas:"avatar name" "avatar player" "avatar health" "avatar state"}.hero .player-name{grid-area:player;font-size:clamp(10px,1.1vw,14px)}.turn b{overflow-wrap:anywhere}}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){.hero .player-name{font-size:10px;margin:0}.dialog:has(.player-setup){width:min(100%,650px);padding:12px}.player-setup{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-player{grid-template-columns:32px minmax(0,1fr);padding:4px}.setup-avatar{font-size:25px}}
+
+/* Cartas de descubrimiento: ilustración grande y acciones claras */
+.discovery{--accent:#4d743e;--pale:#e5edc9;display:flex;flex-direction:column;align-items:center;gap:6px;animation:reveal-card .28s ease-out}
+.discovery.danger{--accent:#9a493e;--pale:#f1d1bc}.discovery.health{--accent:#a64f65;--pale:#f6dbd9}
+.discovery-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--accent)}
+.discovery-art{width:min(100%,240px);aspect-ratio:1.45;display:grid;place-items:center;position:relative;border:2px solid var(--accent);border-radius:15px;background:radial-gradient(ellipse at center,#fff9e9 0%,var(--pale) 70%);box-shadow:inset 0 0 0 5px #fff9e980;overflow:hidden}
+.discovery-art:before{content:'';position:absolute;inset:10px;border:1px dashed var(--accent);border-radius:8px;opacity:.4}
+.discovery-art span{font-size:clamp(65px,19vw,116px);line-height:1;filter:drop-shadow(0 5px 3px #0002);position:relative}
+.discovery h2{margin:2px 0;color:var(--accent);font-size:clamp(22px,5vw,28px);line-height:1.12}.discovery p{margin:2px 0 4px;font-size:15px;line-height:1.35}
+.discovery-owner{font-size:12px;font-weight:800;color:#766044;margin-top:2px}.discovery-count{color:#42694c;background:#e1edce;border-radius:8px;padding:7px 12px;font-weight:800;font-size:14px}
+.life-change{display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;white-space:nowrap}.life-arrow{color:#8a7658;font-weight:bold}
+.discovery-question{font-size:14px;font-weight:850;color:#7b3f51;margin-top:3px}.gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.gift-choice{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--c);background:#fffdf5;border-radius:10px;color:var(--c);padding:7px 3px;min-width:0;min-height:80px;font:inherit}.gift-choice:disabled{opacity:.5}.gift-choice b{font-size:12px;overflow-wrap:anywhere}.gift-choice .gift-avatar{font-size:24px;line-height:1}.gift-hp{font-size:15px;white-space:nowrap}.gift-choice small{font-size:10px;color:#635439}.discovery .discovery-continue{background:var(--accent);min-height:45px}
+@keyframes reveal-card{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@media(orientation:landscape) and (max-height:540px){.discovery{gap:4px}.discovery-art{width:145px;aspect-ratio:1.6}.discovery-art span{font-size:60px}.discovery h2{font-size:21px}.discovery p{font-size:13px}.gift-choice{min-height:63px;padding:4px}.gift-choice .gift-avatar{font-size:18px}.discovery .discovery-continue{min-height:36px;margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.discovery{animation:none}}
+.controls{grid-template-columns:minmax(0,1fr)}
+.share[hidden]{display:none!important}
+.tile .used-mark{position:absolute;top:1px;left:2px;color:#436b39;font-size:clamp(8px,1.8vw,13px);line-height:1;font-weight:900;text-shadow:0 1px 2px #fff;pointer-events:none}
+.extra-hp{display:inline-block;margin-left:3px;color:#a34f65;font-weight:900;font-size:.85em;letter-spacing:0;white-space:nowrap}.hp,.gift-hp{white-space:normal}.life-change{flex-wrap:wrap;gap:6px}.life-change>span{white-space:nowrap}
+.cart-art{display:inline-block;width:1.15em;height:1em;vertical-align:middle;overflow:visible}.discovery-art .cart-art{width:1.35em;height:1.1em}.pill-reserve{margin-top:8px;border-top:1px solid #d9c8a2;padding-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;font-size:12px;color:#79512f;font-weight:800}.pill-reserve[hidden],#revive[hidden]{display:none!important}.pill-reserve .btn{font-size:12px;min-height:32px;padding:6px 8px;background:#80542f}.gift-choice .cart-art{max-width:100%}
+#board{grid-template-rows:repeat(10,minmax(0,1fr))}.castle-tile{grid-row:5/span 2;grid-column:4/span 4;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:0;padding:3px;border:2px solid #b8a075;border-radius:7px;background:repeating-linear-gradient(135deg,#67735b,#67735b 9px,#77816a 9px,#77816a 18px);color:#fff6df;overflow:hidden;line-height:1;text-align:center}.castle-tile.unlocked{background:radial-gradient(ellipse at top,#fff3ce,#d6b46a);color:#5c4526;border-color:#a88137}.castle-tile.valid{border:3px solid #ffe25f;box-shadow:0 0 0 1px #f5cc56;z-index:3}.castle-icon{font-size:clamp(23px,6vw,52px)}.castle-tile strong{font-size:clamp(7px,2vw,13px);letter-spacing:.2px}.castle-tile small{font-size:clamp(7px,1.6vw,11px)}.castle-tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.castle-token{display:grid;place-items:center;background:var(--c);border:1px solid white;border-radius:50%;width:clamp(13px,3vw,24px);height:clamp(13px,3vw,24px);font-size:clamp(9px,2vw,16px)}.castle-status{margin-top:7px;padding:6px;border-radius:6px;background:#efe3c5;color:#685231;font-size:11px;font-weight:800;text-align:center}.castle-flip{animation:castleFlip .6s ease-out}@keyframes castleFlip{0%{transform:perspective(450px) rotateY(90deg);opacity:.6}100%{transform:perspective(450px) rotateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){.castle-flip{animation:none}}@media(orientation:landscape) and (min-width:600px){.castle-icon{font-size:clamp(20px,calc(var(--board-size)/10),48px)}.castle-tile strong{font-size:clamp(7px,calc(var(--board-size)/45),13px)}.castle-tile small{font-size:clamp(7px,calc(var(--board-size)/55),11px)}}
+
+.welcome{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 3px}.welcome-castle{font-size:clamp(64px,18vw,110px);line-height:1.1;filter:drop-shadow(0 4px 3px #795c3430)}.welcome-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:#92774a}.welcome h2{font-size:clamp(27px,7vw,38px);line-height:1.08;margin:0}.welcome .welcome-sub{font-size:15px;color:#816b43;margin:0}.welcome-heroes{font-size:30px;letter-spacing:5px;margin:9px 0}.welcome-help{background:#efe2c0;color:#5b492e;border:1px solid #c9b17c}.welcome-play{background:#42694c;color:white}.welcome .btn{min-height:49px;font-size:17px}.simple-rules{text-align:left;line-height:1.4}.simple-rules p{margin:8px 0;font-size:13px}.simple-dangers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.simple-dangers>div{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;background:#f2dece;border:1px solid #d3a78d;border-radius:8px;padding:5px;gap:2px}.simple-dangers span{font-size:25px;line-height:1.15}.simple-dangers b{font-size:11px}.simple-dangers small{font-size:11px;color:#9a493e;font-weight:800}.welcome-rules .minor,.welcome .minor{margin-top:7px}.welcome-rules h2{margin-top:0}.welcome-rules .simple-rules p{font-size:14px}.welcome-rules .simple-dangers span{font-size:31px}
+@media(orientation:landscape) and (max-height:540px){.welcome{padding:0;gap:3px}.welcome-castle{font-size:55px}.welcome-heroes{font-size:24px;margin:4px 0}.welcome .btn{min-height:38px;font-size:14px}.dialog:has(.welcome-rules){width:min(100%,650px);padding:10px}.welcome-rules .simple-dangers{grid-template-columns:repeat(4,minmax(0,1fr))}.welcome-rules .simple-rules p{margin:5px 0;font-size:13px}.welcome-rules .simple-dangers span{font-size:22px}}
+
+/* Fichas grandes, centradas y adaptadas a varios jugadores */
+.tile{container-type:inline-size}.tile-symbol{display:grid;place-items:center;pointer-events:none}.tile-symbol.occupied{position:absolute;right:1px;top:1px;font-size:clamp(8px,2.2cqw,13px);opacity:.85;z-index:1}.tile-symbol.occupied .cart-art{width:1.2em}.tokens{position:absolute;inset:0;display:grid;place-items:center;align-content:center;justify-content:center;gap:1px;pointer-events:none;z-index:2}.tokens.n0{display:none}.token{width:75cqw;height:75cqw;max-width:100%;max-height:100%;font-size:53cqw;line-height:1;font-family:system-ui,sans-serif;border:2px solid #fff;box-shadow:0 2px 4px #0006;overflow:hidden}.tokens.n2,.tokens.n3,.tokens.n4{grid-template-columns:repeat(2,40cqw);grid-auto-rows:40cqw}.tokens.n2 .token,.tokens.n3 .token,.tokens.n4 .token{width:40cqw;height:40cqw;font-size:28cqw;border-width:1px}.tokens.n3 .token:last-child{grid-column:1/-1;justify-self:center}.tile .used-mark{z-index:3}.castle-tokens .castle-token{width:clamp(20px,4.4vw,35px);height:clamp(20px,4.4vw,35px);font-size:clamp(15px,3vw,25px);border-width:2px}.fullscreen-control{display:inline-block;font-weight:800;font-size:11px;min-height:30px;padding:5px 9px}.welcome .fullscreen-control{margin:0 0 3px}.fullscreen-control[aria-pressed=true]{background:#dce9c7;border-color:#85a467}
+.celebration[hidden]{display:none!important}.celebration{position:fixed;inset:0;z-index:1000;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at center,#526d45,#172b25);color:#fff9e9;text-align:center;isolation:isolate;padding:18px}.celebration.stars{background:radial-gradient(ellipse at center,#554b85,#18243d)}.celebration.flags{background:radial-gradient(ellipse at center,#9a653d,#39261d)}.celebration.fireworks{background:radial-gradient(ellipse at center,#4b476d,#151b31)}.celebration-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;animation:celebrationAppear .55s cubic-bezier(.2,.7,.3,1) both}.celebration-castle{font-size:clamp(70px,22vmin,160px);line-height:1;filter:drop-shadow(0 5px 14px #0006)}.celebration-hero{display:grid;place-items:center;border:4px solid #ffe3a0;background:var(--c);width:clamp(70px,17vmin,120px);height:clamp(70px,17vmin,120px);border-radius:50%;font-size:clamp(44px,11vmin,80px);box-shadow:0 5px 20px #0005}.celebration h2{font:bold clamp(25px,6vmin,48px) Georgia,serif;margin:4px 0;color:#ffe3a0;text-shadow:0 2px 5px #0006}.celebration p{font-size:clamp(15px,3vmin,23px);margin:0;font-weight:700}.celebration strong{font-size:clamp(13px,3vmin,20px);margin:2px 0}.celebration-skip{margin-top:8px;min-height:38px;padding:8px 20px}.celebration-particles,.celebration-halo{position:absolute;inset:0;pointer-events:none;overflow:hidden}.celebration-particles i{position:absolute;left:var(--x);top:-12%;font-style:normal;color:var(--color);font-size:var(--sz);animation:confettiFall 2.6s var(--delay) ease-in both}.stars .celebration-particles i{top:var(--y);animation:starFloat 2.8s var(--delay) ease both}.flags .celebration-particles i{top:var(--y);font-size:calc(var(--sz)*1.8);animation:flagFloat 2.6s var(--delay) ease both}.fireworks .celebration-particles i{left:50%;top:45%;animation:fireworkBurst 2s var(--delay) ease-out both}.celebration-halo{inset:50% auto auto 50%;width:85vmin;height:85vmin;border-radius:50%;background:radial-gradient(circle,#ffe9a44d,transparent 67%);transform:translate(-50%,-50%);animation:haloGrow 2s ease-out both}.flags .celebration-halo{background:repeating-conic-gradient(from 0deg,#ffdf9b30 0deg 15deg,transparent 15deg 30deg);mask-image:radial-gradient(circle,#000,transparent 68%)}.stars .celebration-hero{animation:heroFloat 2s ease-in-out infinite}.fireworks .celebration-castle{animation:heroFloat 1.4s ease-in-out 2}
+@keyframes celebrationAppear{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(115vh) rotate(var(--spin));opacity:.9}}@keyframes starFloat{0%{opacity:0;transform:scale(.2) translateY(20px)}35%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(.7) translateY(-40px)}}@keyframes flagFloat{0%{opacity:0;transform:translateX(-25vw) rotate(-25deg)}30%{opacity:1;transform:translateX(0) rotate(10deg)}100%{opacity:0;transform:translateX(15vw) rotate(-12deg)}}@keyframes fireworkBurst{0%{opacity:0;transform:translate(0,0) scale(.2)}15%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}@keyframes haloGrow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.4)}}@keyframes heroFloat{50%{transform:translateY(-9px)}}@media(prefers-reduced-motion:reduce){.celebration *{animation:none!important}.celebration-particles{display:none}}@media(orientation:landscape) and (max-height:540px){.celebration-content{gap:3px}.celebration-castle{font-size:58px}.celebration-hero{width:62px;height:62px;font-size:40px}.celebration h2{font-size:25px}.celebration-skip{min-height:30px;margin-top:4px}}
+
+/* Marcadores permanentes; el que se mueve se oculta hasta terminar la revelación. */
+.tile .tile-symbol{position:static;opacity:1;font-size:inherit;z-index:auto}
+.tile.current{outline:2px solid #fff;outline-offset:-2px;box-shadow:inset 0 0 0 3px #42694c}
+.tile.current.valid{box-shadow:inset 0 0 0 2px #a57518,0 0 0 1px #f5cc56}
+.tile .tokens{pointer-events:none}
+.tile.landing-reveal .tokens{inset:auto 1px 1px auto;display:flex;flex-wrap:wrap;max-width:90%;justify-content:flex-end;gap:1px}
+.tile.landing-reveal .tokens .token{width:23cqw;height:23cqw;font-size:16cqw;border-width:1px}
+.tile .token.dead{filter:grayscale(1);opacity:.75}
+.sound-control{display:inline-block;font-size:11px;min-height:30px;font-weight:800;padding:5px 9px}.sound-control[aria-pressed=false]{opacity:.7;text-decoration:line-through;background:#e2d9c6}.welcome .sound-control{margin:0 0 3px}
+.welcome-story .story-art{font-size:clamp(35px,8vw,55px);letter-spacing:5px;line-height:1.4}.story-text{text-align:left;background:#f6ecd6;border:1px solid #d9c39b;border-radius:10px;padding:10px 14px}.story-text p{font-size:15px;line-height:1.55;margin:9px 0}.welcome-story .minor{margin-top:8px}@media(orientation:landscape) and (max-height:540px){.dialog:has(.welcome-story){width:min(100%,600px);padding:12px}.welcome-story .story-art{font-size:28px}.story-text p{font-size:13px;margin:5px 0}.story-text{padding:7px 12px}}
+
+.game-mode{border:0;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}.game-mode legend{font-weight:800;font-size:13px;margin-bottom:5px}.game-mode label{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #cbb88b;background:#f7eed9;border-radius:8px;cursor:pointer}.game-mode label:has(input:checked){border:2px solid #42694c;background:#e3eccd;padding:7px}.game-mode input{accent-color:#42694c;flex:none}.game-mode span{font-size:13px;line-height:1.35}.game-mode small{display:block;font-size:11px}.game-clock[hidden]{display:none!important}.turn:has(.game-clock:not([hidden])){flex-wrap:wrap}.game-clock{order:-1;grid-column:1/-1;flex:0 0 100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px;background:#f5e8c8;color:#324e3c;padding:5px 9px;border:1px solid #d0b47a;border-radius:8px;min-width:0}.game-clock>span:first-child{font-size:22px}.game-clock small{display:block;font-size:10px;font-weight:700}.game-clock strong{font-size:clamp(20px,4vw,29px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:1px}.game-clock .clock-bar{grid-column:1/-1;height:4px;background:#d9ceb0;overflow:hidden;border-radius:4px}.clock-bar i{display:block;background:#66865a;width:100%;height:100%}.game-clock.warning{background:#ffe3aa;color:#754716}.game-clock.warning .clock-bar i{background:#d28a25}.game-clock.critical{background:#f4c6bd;color:#862c27;border-color:#b55144}.game-clock.critical .clock-bar i{background:#b55144}.game-clock.stopped{opacity:.85}body:has(.overlay:not([hidden])) .game-clock:not(.stopped):not([hidden]),body:has(.celebration:not([hidden])) .game-clock:not(.stopped):not([hidden]){position:fixed;top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));z-index:1010;width:125px;box-shadow:0 2px 8px #0004;pointer-events:none}body:has(.overlay:not([hidden])) .game-clock.stopped,body:has(.celebration:not([hidden])) .game-clock.stopped{visibility:hidden}
+.timeout-scene{background:radial-gradient(ellipse,#725449,#211b26);color:#fff1df}.timeout-gates{position:absolute;inset:0;display:flex;pointer-events:none;z-index:1}.timeout-gates i{width:50%;height:100%;background:repeating-linear-gradient(90deg,#513624 0 22px,#63432c 22px 44px,#39291e 44px 47px);border:5px solid #b08b50;box-shadow:inset 0 0 45px #0009;animation:gateLeft 1.3s ease-in-out both}.timeout-gates i:last-child{animation-name:gateRight}.timeout-content{background:#2b2225e8;border:2px solid #c9a05b;border-radius:20px;padding:clamp(15px,4vmin,35px);max-width:min(90vw,580px);animation:timeoutReveal .7s 1s both}.timeout-hourglass{font-size:clamp(65px,18vmin,130px);line-height:1;animation:hourglassTurn 1s ease-in-out both}.timeout-content h2{color:#ffe0a4}.timeout-content strong{font-size:clamp(26px,6vmin,44px);font-variant-numeric:tabular-nums;color:#f6a798}.timeout-content p{font-size:clamp(14px,3vmin,20px)}@keyframes gateLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes gateRight{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes timeoutReveal{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@keyframes hourglassTurn{from{transform:rotate(180deg)}to{transform:rotate(0)}}@media(orientation:landscape) and (max-height:540px){.game-clock{padding:3px 6px;gap:2px 5px}.game-clock strong{font-size:20px}.game-clock>span:first-child{font-size:17px}.game-mode{margin-top:5px}.game-mode label{padding:5px}.game-mode label:has(input:checked){padding:4px}.timeout-hourglass{font-size:50px}}
+.timeout-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.timeout-replay{min-height:36px;margin-top:8px;padding:7px 12px;font-size:12px}.timeout-scene{overflow:auto}.timeout-content{flex-shrink:0;max-height:none;margin:auto}.timeout-content p{line-height:1.4}
+
+/* Colección ilustrada de Aleria: atlas original, recortes circulares y bordes marfil. */
+.art-icon{display:inline-block;flex:none;width:1em;height:1em;aspect-ratio:1;border-radius:50%;vertical-align:-.12em;background-image:url('./assets/reused-art.png');background-size:var(--art-size);background-position:var(--art-pos);background-repeat:no-repeat;box-shadow:0 0 0 1px #e6d1a0;overflow:hidden}
+.tile .tile-symbol{display:grid;place-items:center;width:100%;height:100%}
+.tile .tile-symbol>.art-icon{width:84cqw;height:84cqw;box-shadow:0 0 0 1px #e7d5a9}
+.tile.hidden .tile-symbol>.art-icon{width:69cqw;height:69cqw;opacity:.85;box-shadow:none}
+.tile .token{border-color:var(--c);background:var(--c);outline:1px solid #fff}
+.token>.art-icon,.castle-token>.art-icon,.celebration-hero>.art-icon{width:100%;height:100%;vertical-align:middle;box-shadow:none}
+.hero .avatar>.art-icon{width:1.38em;height:1.38em;box-shadow:0 0 0 2px var(--c)}
+.setup-avatar>.art-icon{width:1.3em;height:1.3em;box-shadow:0 0 0 2px var(--c)}
+:is(#goals,#usableItems) .goal>span{display:flex;align-items:center;justify-content:center;line-height:1}
+:is(#goals,#usableItems) .goal>span>.art-icon{width:1.22em;height:1.22em;filter:none;opacity:1}
+:is(#goals,#usableItems) .goal.done>span{filter:none;opacity:1}
+.discovery-art>span>.art-icon{width:1.12em;height:1.12em;filter:none}
+.welcome-heroes{display:flex;justify-content:center;gap:9px;letter-spacing:0}
+.welcome-heroes>.art-icon{width:1.5em;height:1.5em}
+.story-art{display:flex;justify-content:center;gap:8px}
+.castle-icon{line-height:1}
+.castle-icon>.art-icon{width:1.4em;height:1.4em}
+.castle-token{border-color:var(--c);overflow:hidden}
+.celebration-hero{overflow:hidden}
+.simple-dangers>div>span>.art-icon{width:1.25em;height:1.25em}
+@media(orientation:landscape) and (max-height:540px){.hero .avatar>.art-icon{width:1.15em;height:1.15em}:is(#goals,#usableItems) .goal>span>.art-icon{width:1em;height:1em}.castle-icon>.art-icon{width:1.15em;height:1.15em}}
+
+/* Aspecto definitivo: pergamino, madera, reverso minimalista y castillo panorámico */
+body{background:radial-gradient(ellipse at 35% 10%,#faf3e3 0%,#e9dec4 70%,#dbccb0 100%)}
+.frame{background:#574534;border:2px solid #bca16b;box-shadow:inset 0 0 0 2px #372d25,0 5px 14px #4c392b36}
+.tile.hidden{background:#c0c9ab;border-color:#9ba98a;color:#849573}
+.reverse-mark{display:block;width:25cqw;height:25cqw;opacity:.78;pointer-events:none}
+.tile:not(.hidden) .tile-symbol>.art-icon{width:85cqw;height:85cqw}
+.tile.valid{border-color:#e8bc4d;box-shadow:inset 0 0 0 1px #fbe3a2,0 0 0 1px #d6a441,0 0 6px #f4cf6570}
+.tile.current:not(.valid){outline:1px solid #f8e8b7;box-shadow:inset 0 0 0 2px #a68a4f}
+.tile .token.active-token:not(.dead){border-color:#e7b847;outline:2px solid #f6d678;box-shadow:0 0 5px #9e6c24}
+.hero.active .avatar>.art-icon{box-shadow:0 0 0 2px #d3a441,0 0 0 3px #fff1c2}
+:is(#goals,#usableItems) .goal:not(.done)>span{filter:grayscale(.85);opacity:.73}
+:is(#goals,#usableItems) .goal.done{background:#dce9c8;border-color:#83a66b}
+:is(#goals,#usableItems) .goal.done em{color:#326b35;background:#f3f7e6;border-radius:50%;padding:1px 3px}
+.hp .art-icon,.gift-hp .art-icon,.life-change .art-icon{width:1.02em;height:1.02em;margin-right:2px;box-shadow:none}
+.empty-heart{display:inline-block;filter:grayscale(1);opacity:.25}
+.die{display:grid;place-items:center;line-height:1}.die svg{width:.94em;height:.94em;display:block}
+.castle-tile,.castle-tile.unlocked{padding:0;background:#67563f;border-color:#ba9b5a;isolation:isolate;justify-content:flex-end;gap:0;color:#fff3d1}
+.castle-icon{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:hidden}
+.castle-icon .castle-panorama{display:block;width:100%;height:100%}
+.castle-tile strong,.castle-tile small{background:#2e261fdd;color:#fff3d1;display:block;width:100%;padding:2px 3px;text-shadow:0 1px 2px #000}
+.castle-tile small{padding-top:0;padding-bottom:3px}
+.castle-tile.unlocked strong,.castle-tile.unlocked small{background:#3a3023e0;color:#ffebac}
+.castle-tokens{position:absolute;right:3px;top:3px;max-width:47%;z-index:2}
+.castle-tile.valid{border-color:#ffe25f;box-shadow:0 0 0 1px #f5cc56}
+.game-logo{display:flex;align-items:center;justify-content:center;gap:.28em;color:#694128;font-family:Georgia,serif;text-shadow:0 1px #fff8df;line-height:1.04}
+.logo-swords{display:inline-block;flex:0 0 1.7em;width:1.7em;height:1.7em;aspect-ratio:1;background-image:url('./assets/logo-es.webp');background-repeat:no-repeat;background-size:contain;background-position:center;min-width:0;box-shadow:none}
+.welcome .game-logo{font-size:clamp(25px,6vw,37px)}
+@media(orientation:landscape) and (max-height:540px){.game-logo{gap:.2em}.logo-swords{width:1.4em;height:1.4em;flex-basis:1.4em}.castle-tile strong,.castle-tile small{font-size:7px;padding:1px 2px}}
+
+/* Dado integrado en la tarjeta del héroe activo y señalización de alto contraste */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"avatar" "name" "player" "health" "state" "dice";align-items:center;justify-items:center;gap:2px}
+.hero .avatar{grid-area:avatar}.hero b{grid-area:name}.hero .player-name{grid-area:player}.hero .hp{grid-area:health}.hero small{grid-area:state}
+.hero.active{background:#fff3d3;border-color:#94632f;box-shadow:0 0 0 2px #e4b548}
+.hero.active small{color:#5b361d;font-weight:800}
+.hero-die{grid-area:dice;display:grid;place-items:center;justify-self:center;align-self:center;width:46px;height:46px;padding:4px;background:transparent;border:1px solid transparent;border-radius:9px;touch-action:manipulation}
+.hero-die .die{width:100%;min-width:0;height:100%;font-size:inherit}
+.hero-die .die svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #533a2b55)}
+.hero-die.ready{background:#f5d789;border-color:#a57518;box-shadow:0 2px 4px #80551b55;animation:diceReady 2s ease-in-out infinite}
+.hero-die.ready:active{transform:scale(.92)}
+.hero-die:disabled{opacity:1;cursor:default}
+@keyframes diceReady{50%{box-shadow:0 0 0 3px #d8a62d55}}
+.clock-only{display:block;padding:0;background:none;margin:0}.clock-only:has(.game-clock[hidden]){display:none}.clock-only .game-clock{margin:0}
+.tile.valid{border:0;outline:none;box-shadow:inset 0 0 0 2px #704817,inset 0 0 0 5px #ffdf55;z-index:2}
+.tile.hidden.valid{background:#ebdba0;color:#8c763d}
+.tile.current,.tile.current:not(.valid),.tile.current.valid{outline:none;border:0;box-shadow:inset 0 0 0 3px #653526,inset 0 0 0 6px #ffe37b,0 0 0 2px #653526;z-index:4}
+.tile.current:after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #653526;z-index:5;pointer-events:none}
+.tile .token.active-token:not(.dead){border-color:#ffdf60;outline:2px solid #754524;box-shadow:0 0 0 2px #ffe889}
+.castle-tile.valid{border:3px solid #ffdf55;box-shadow:inset 0 0 0 2px #704817,0 0 0 2px #704817;z-index:3}
+@media (orientation:portrait),(max-width:599px){#heroes{grid-template-columns:repeat(min(var(--n,4),2),minmax(0,1fr))}.hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"avatar name dice" "avatar player dice" "avatar health dice" "avatar state dice";text-align:left;justify-items:start;column-gap:5px;padding:6px}.hero .avatar{justify-self:center}.hero-die{width:38px;height:38px;padding:2px}.hero small{min-height:0;font-size:10px}.hero b{white-space:normal}.hero .hp{font-size:clamp(11px,3.2vw,18px)}}
+@media (orientation:landscape) and (min-width:600px){.hero{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"avatar name dice" "avatar player dice" "avatar health dice" "avatar state dice";justify-items:start;text-align:left;column-gap:5px}.hero .avatar{justify-self:center}.hero-die{width:clamp(34px,3.7vw,49px);height:clamp(34px,3.7vw,49px)}}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"avatar dice" "name dice" "player dice" "health health" "state state";justify-items:center;text-align:center;column-gap:1px;padding:3px}.hero-die{width:30px;height:30px;padding:2px}.hero small{font-size:8px}.tile.valid{box-shadow:inset 0 0 0 1px #704817,inset 0 0 0 3px #ffdf55}.tile.current,.tile.current:not(.valid),.tile.current.valid{box-shadow:inset 0 0 0 2px #653526,inset 0 0 0 4px #ffe37b,0 0 0 1px #653526}.tile.current:after{border-left-width:4px;border-right-width:4px;border-top-width:6px}}
+
+/* Foco visual del turno: 30% de suavizado, halo continuo y flecha de 3 segundos. */
+#board.turn-focus .tile:not(.current):not(.valid):not(.landing-reveal) .tile-symbol,
+#board.turn-focus .tile:not(.current):not(.valid):not(.landing-reveal) .token{opacity:.70;filter:saturate(.87);transition:opacity .2s,filter .2s}
+#board.turn-focus .tile:not(.current):not(.valid):not(.landing-reveal) .token.dead{filter:grayscale(1)}
+#board.turn-focus .tile.current .token:not(.active-token){opacity:.70;filter:saturate(.87)}
+#board.turn-focus .tile.current:not(.landing-reveal):has(.active-token) .tile-symbol{opacity:.70;filter:saturate(.87)}
+.tile.current:after{display:none}
+#board.turn-focus .tile.current:not(.landing-reveal){z-index:6;animation:florinFocusTile 1.8s ease-in-out infinite}
+#board.turn-focus .tile .token.active-token:not(.dead){border-color:#ffe68a;outline:2px solid #a06b26;box-shadow:0 0 0 3px #ffe47a,0 0 12px 4px #efbd47;animation:florinHalo 1.8s ease-in-out infinite}
+.turn-arrow{position:absolute;z-index:9;left:50%;top:-22%;width:46%;height:51%;transform:translate(-50%,-15%);pointer-events:none;filter:drop-shadow(0 2px 2px #492c18aa);animation:florinArrow .75s ease-in-out infinite;animation-delay:var(--arrow-delay,0ms)}
+.turn-arrow svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes florinHalo{0%,100%{box-shadow:0 0 0 2px #ffe47a,0 0 7px 2px #d5a536aa}50%{box-shadow:0 0 0 4px #fff3a5,0 0 16px 6px #efbd47cc}}
+@keyframes florinFocusTile{0%,100%{box-shadow:inset 0 0 0 2px #653526,inset 0 0 0 5px #ffdf65,0 0 2px 1px #c7953c}50%{box-shadow:inset 0 0 0 2px #653526,inset 0 0 0 5px #fff0a0,0 0 9px 3px #efb83f}}
+@keyframes florinArrow{0%,100%{transform:translate(-50%,-23%)}50%{transform:translate(-50%,9%)}}
+@media(prefers-reduced-motion:reduce){.turn-arrow{transform:translate(-50%,-10%)}}
+
+/* Código de color por categoría. El personaje visible tiene prioridad sobre el terreno. */
+#board .tile.normal{background:#bcd9a9;border-color:#78985f}
+#board .tile.danger{background:#e9a7a1;border-color:#a85d55}
+#board .tile.found{background:#b2d0e7;border-color:#688eac}
+#board .tile.occupied-tile{background:#f6df8c;border-color:#b89741}
+#board .tile.hidden.valid:not(.occupied-tile){background:#ebdba0}
+#board .tile.valid,#board .tile.current{border:0}
+.hero{background:#fff5d8}.hero.active{background:#ffebb0}
+:is(#goals,#usableItems) .goal,:is(#goals,#usableItems) .goal.done{background:#f2ebdc;border-color:#c9bda7}
+:is(#goals,#usableItems) .goal:not(.done)>span{filter:grayscale(1);opacity:1}
+:is(#goals,#usableItems) .goal.done>span{filter:none;opacity:1}
+.discovery.mission-discovery{--accent:#416b93;--pale:#d3e7f6}
+.discovery.mission-discovery .discovery-count{background:#d3e7f6;color:#315779}
+.discovery.health{--accent:#4d743e;--pale:#e1edcb}
+.discovery-owner .art-icon{background-color:#f6df8c;outline:2px solid #d3b052}
+
+#board .tile.roll-here{cursor:pointer;touch-action:manipulation}#board .tile.roll-here:focus-visible{outline:3px solid #fff1a0;outline-offset:1px}
+
+/* Cabecera independiente y ajustes agrupados. */
+.player-area{display:contents}
+.settings-trigger{display:grid;place-items:center;margin:9px auto 0;width:44px;height:44px;border:0;padding:3px;border-radius:50%;background:transparent;filter:drop-shadow(0 2px 2px #684c3933)}
+.settings-trigger svg,.settings-emblem svg{width:100%;height:100%;display:block}
+.settings-trigger:hover{filter:drop-shadow(0 0 4px #c29d4b88)}.settings-trigger:active{transform:scale(.94)}.settings-trigger:disabled{opacity:.55}
+.settings-menu{display:grid;justify-items:center;gap:8px}.settings-emblem{width:58px;height:58px}
+.settings-menu h2{margin:0 0 4px}.settings-options{display:grid;gap:7px;width:100%}
+.settings-options .minor{display:block;width:100%;font-size:15px;min-height:42px;text-align:center;font-weight:750;background:#f3e7c9;border:1px solid #bfa575;color:#5d4228}
+.settings-options .sound-control[aria-pressed=true],.settings-options .fullscreen-control[aria-pressed=true]{background:#e4ebd4;border-color:#8ba176;color:#3c5635}
+.settings-options .sound-control[aria-pressed=false]{background:#eee5d5;text-decoration:none;opacity:1}
+.settings-menu .settings-save{font-size:11px;color:#796b51;margin:3px 0 0}
+.settings-menu .btn{margin-top:0}
+@media(orientation:landscape) and (min-width:600px){
+.left-panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,1fr) auto minmax(0,1fr);height:calc(100vh - 16px);height:calc(100dvh - 16px);align-self:center;align-items:center;gap:8px}
+.left-panel>header{grid-area:auto;grid-row:1;align-self:center}
+.left-panel>.player-area{display:flex;flex-direction:column;gap:8px;grid-row:2;min-width:0}
+.left-panel>.player-area #heroes{order:0}.left-panel>.player-area .clock-only{order:1}
+.right-panel{justify-content:center}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){
+.left-panel{display:flex;height:auto;max-height:calc(100dvh - 16px);gap:5px;align-items:stretch}
+.left-panel>.player-area{gap:4px}.settings-trigger{width:32px;height:32px;margin:3px auto 0}
+.settings-menu{gap:4px}.settings-emblem{width:36px;height:36px}.settings-options{gap:4px}.settings-options .minor{min-height:32px;font-size:13px;padding:4px}.settings-menu .btn{min-height:34px;padding:5px}
+}
+@media(orientation:portrait),(max-width:599px){main{grid-template-areas:"title" "heroes" "turn" "board" "mission" "message" "controls"}header{margin-bottom:2px}.settings-trigger{width:36px;height:36px;margin-top:4px}}
+
+/* Menú de juego en el lateral derecho */
+.menu-area{grid-area:menu;display:flex;justify-content:center;align-items:center;min-width:0}
+.settings-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:42px;min-width:110px;padding:5px 15px;margin:0;background:#f3e7c9;border:1px solid #bfa575;border-radius:9px;color:#5d4228;font-size:14px;font-weight:800;filter:none;box-shadow:0 2px 3px #684c3918}
+.settings-trigger svg{width:29px;height:29px;flex:none}
+.settings-trigger:hover{background:#faedcf;filter:none;border-color:#a8864d}
+@media(orientation:landscape) and (min-width:600px){.right-panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(max-content,1fr);height:calc(100vh - 16px);height:calc(100dvh - 16px);align-self:center;align-items:center;gap:8px}.right-panel>.mission{grid-area:auto;grid-row:2}.right-panel>.menu-area{grid-row:3;align-self:start;margin-top:8px}}
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){.right-panel{display:flex;height:auto;gap:5px}.right-panel>.menu-area{margin-top:0;align-self:center}.settings-trigger{min-height:32px;padding:3px 10px;font-size:12px;min-width:85px}.settings-trigger svg{width:23px;height:23px}}
+@media(orientation:portrait),(max-width:599px){main{grid-template-areas:"title" "menu" "heroes" "turn" "board" "mission" "message" "controls"}.menu-area{justify-content:flex-end;margin-bottom:4px}.settings-trigger{min-height:36px;padding:3px 10px;font-size:12px;min-width:90px}.settings-trigger svg{width:25px;height:25px}}
+
+/* Paneles laterales proporcionados al tablero. El menú queda sobre la misión. */
+@media (orientation:landscape) and (min-width:600px){
+  main{
+    --board-size:min(calc(100vh - 24px),calc((100vw - 48px) / 1.85),960px);
+    --board-size:min(calc(100dvh - 24px),calc((100vw - 48px) / 1.85),960px);
+    max-width:1840px;
+    grid-template-columns:minmax(0,calc(var(--board-size)*.39)) minmax(0,var(--board-size)) minmax(0,calc(var(--board-size)*.46));
+    justify-content:center;gap:clamp(6px,1vw,16px);
+  }
+  .left-panel,.right-panel{width:100%;justify-items:stretch;align-items:center;min-width:0}
+  .left-panel>header,.left-panel>.player-area{grid-column:1;width:100%}
+  .right-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,1fr) auto minmax(0,1fr)}
+  .right-panel>.menu-area{grid-area:1 / 1;align-self:center;justify-self:stretch;margin:0;width:100%}
+  .right-panel>.mission{grid-area:2 / 1;align-self:center;justify-self:stretch;width:100%;min-width:0;max-width:none}
+  .settings-trigger{min-width:120px;min-height:44px;font-size:15px}
+  #heroes{gap:clamp(5px,.65vw,9px)}
+  .hero{grid-template-columns:clamp(34px,calc(var(--board-size)*.057),54px) minmax(0,1fr) auto;column-gap:clamp(4px,.55vw,9px);padding:clamp(6px,.65vw,10px);min-height:clamp(55px,calc(var(--board-size)*.09),86px)}
+  .hero .avatar{font-size:clamp(23px,calc(var(--board-size)*.04),36px)}
+  .hero .avatar>.art-icon{width:1.38em;height:1.38em}
+  .hero b{font-size:clamp(12px,calc(var(--board-size)*.019),18px)}
+  .hero .hp{font-size:clamp(13px,calc(var(--board-size)*.024),22px)}
+  .hero small,.hero .player-name{font-size:clamp(10px,calc(var(--board-size)*.014),13px)}
+  .hero-die{width:clamp(34px,calc(var(--board-size)*.059),54px);height:clamp(34px,calc(var(--board-size)*.059),54px)}
+  .controls .btn{font-size:clamp(12px,calc(var(--board-size)*.017),16px);min-height:clamp(36px,calc(var(--board-size)*.05),46px)}
+  #message{font-size:clamp(11px,calc(var(--board-size)*.015),14px)}
+  .mission{padding:clamp(6px,calc(var(--board-size)*.012),12px);border-radius:14px}
+  .missionhead{font-size:clamp(13px,calc(var(--board-size)*.025),23px)}
+  .mission .bar{height:clamp(5px,calc(var(--board-size)*.01),9px);margin:7px 0 9px}
+  :is(#goals,#usableItems){grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,calc(var(--board-size)*.008),7px)}
+  :is(#goals,#usableItems) .goal{container-type:inline-size;aspect-ratio:1;min-width:0;padding:3px 1px;gap:2px}
+  :is(#goals,#usableItems) .goal>span{width:100%;flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+  :is(#goals,#usableItems) .goal>span>.art-icon{width:77cqw;height:77cqw;max-height:100%;aspect-ratio:1;flex:none}
+  :is(#goals,#usableItems) .goal small{font-size:clamp(8px,calc(var(--board-size)*.014),13px);line-height:1.1;white-space:normal;text-align:center;overflow:visible;text-overflow:clip;max-width:100%;flex:none}
+  .castle-status{font-size:clamp(10px,calc(var(--board-size)*.015),14px);padding:7px}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){
+  main{gap:5px;--board-size:min(calc(100dvh - 20px),calc((100vw - 30px) / 1.85))}
+  .left-panel,.right-panel{height:auto;display:flex;justify-content:center;align-items:stretch;gap:5px}
+  .right-panel>.menu-area{order:0;align-self:center}.right-panel>.mission{order:1}
+  .settings-trigger{min-width:90px;min-height:32px;font-size:12px}
+  #heroes{gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:3px;column-gap:1px}
+  .hero .avatar{font-size:20px}.hero .avatar>.art-icon{width:1.15em;height:1.15em}
+  .hero b{font-size:10px}.hero .hp{font-size:12px}.hero small,.hero .player-name{font-size:8px}
+  .hero-die{width:28px;height:28px}.controls .btn{min-height:29px;font-size:11px}#message{font-size:10px}
+  .mission{padding:5px}.mission .bar{margin:4px 0 5px;height:5px}:is(#goals,#usableItems){gap:3px}
+  :is(#goals,#usableItems) .goal{height:auto;aspect-ratio:1;gap:1px;padding:2px 1px}
+  :is(#goals,#usableItems) .goal>span>.art-icon{width:70cqw;height:70cqw}
+  :is(#goals,#usableItems) .goal small{font-size:clamp(7px,calc(var(--board-size)*.018),9px)}
+  .castle-status{font-size:9px;padding:4px}
+}
+.hero.roll-ready{cursor:pointer;touch-action:manipulation}.hero.roll-ready:focus-visible{outline:3px solid #a57518;outline-offset:2px}.hero.roll-ready:active{filter:brightness(.96)}.hero-die{pointer-events:none}.hero.roll-ready .hero-die.ready{cursor:pointer}.pill-reserve #useMax[hidden]{display:none!important}.reserve-status{display:inline-flex;align-items:center;gap:4px}.reserve-status>.art-icon{width:1.55em;height:1.55em;flex:none}
+@media(orientation:landscape) and (max-height:540px){.pill-reserve{margin-top:4px;padding-top:4px;gap:3px;font-size:10px}.pill-reserve .btn{min-height:25px;padding:3px 5px;font-size:10px}}
+
+.art-icon.sand-art{background-image:url('./florin-sand.svg');background-size:100% 100%;background-position:center}
+.usable-reserve{border-top:1px solid #c9bda7;margin-top:7px;padding-top:5px}.usable-reserve h3{margin:0 0 5px;font-size:clamp(11px,1.4vw,16px);font-family:Georgia,serif;color:#493d2a}
+#usableReserve[hidden],#usableItems button[hidden]{display:none!important}#usableItems button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}#usableItems button:not(:disabled){border-color:#8b6533;box-shadow:inset 0 0 0 1px #d6ad64;background:#f7e4b5}#usableItems button:disabled{cursor:default;opacity:1}#usableItems button:not(:disabled):active{transform:scale(.94)}
+@media(orientation:landscape) and (max-height:540px){.usable-reserve{margin-top:4px;padding-top:3px}.usable-reserve h3{font-size:10px;margin-bottom:3px}}
+
+.dialog:has(.victory-card){width:min(96%,760px);padding:0;border:5px double #f4cf79;border-radius:21px;background:#edc17c;box-shadow:0 0 0 2px #754415,0 0 0 5px #b97c2b,0 14px 60px #0008;max-height:94dvh}
+.victory-card{position:relative;padding:clamp(14px,3vw,28px);background:radial-gradient(ellipse at center,#fff1cd 6%,#f6d59b 65%,#d99d4e 100%);border:2px solid #a66a25;border-radius:13px;isolation:isolate}
+.victory-card:before{content:"";position:absolute;inset:5px;border:1px solid #b67d36;border-radius:10px;pointer-events:none}
+.victory-corner{position:absolute;color:#a96c21;text-shadow:1px 1px #fff1ba;font:clamp(28px,5vw,48px) Georgia,serif;line-height:1;pointer-events:none}.victory-corner.tl{top:7px;left:8px}.victory-corner.tr{top:7px;right:8px;transform:scaleX(-1)}.victory-corner.bl{bottom:7px;left:8px;transform:scaleY(-1)}.victory-corner.br{bottom:7px;right:8px;transform:scale(-1)}
+.victory-art{display:block;width:min(100%,500px);height:auto;max-height:31dvh;object-fit:contain;margin:0 auto -2px;mix-blend-mode:multiply;mask-image:linear-gradient(to bottom,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 85%,transparent 100%)}
+.dialog .victory-card h2{font:bold clamp(23px,4.4vw,42px)/1.08 Georgia,serif;color:#244322;margin:2px 0 8px;text-shadow:0 1px #fff4cc}
+.victory-ornament{display:flex;align-items:center;justify-content:center;gap:8px;color:#a56a1f;font:26px Georgia,serif;line-height:1}.victory-ornament i{display:block;width:24%;height:2px;background:linear-gradient(90deg,transparent,#b47b2b,#d1a34f);border-radius:50%}.victory-ornament i:last-child{transform:scaleX(-1)}
+.dialog .victory-card p{font:bold clamp(15px,2.4vw,23px)/1.35 Georgia,serif;color:#50341d;max-width:620px;margin:8px auto 15px}
+.dialog .victory-again{width:min(86%,530px);display:block;margin:8px auto 10px;background:linear-gradient(#345b2b,#183b20);border:3px double #edc570;border-radius:13px;box-shadow:0 2px 0 #764c1b;color:#fff4d6;font:bold clamp(18px,3vw,27px) Georgia,serif;text-shadow:0 1px #172b13}
+.dialog .victory-view{background:linear-gradient(#f9e0af,#e7b56a);border:2px solid #a97434;color:#50341d;font:bold clamp(14px,2vw,19px) Georgia,serif;padding:6px 17px;border-radius:8px}
+@media(orientation:landscape) and (max-height:540px){.victory-card{padding:9px 20px}.victory-art{max-height:28dvh}.dialog .victory-card h2{font-size:clamp(21px,6vh,30px);margin:0 0 3px}.victory-ornament{font-size:19px}.dialog .victory-card p{font-size:clamp(13px,3.8vh,18px);margin:4px auto 7px}.dialog .victory-again{font-size:18px;min-height:32px;margin:4px auto;padding:5px}.dialog .victory-view{font-size:13px;padding:4px 12px}}
+.defeat-heart{display:block;width:clamp(74px,18vw,100px);height:auto;margin:0 auto 8px;filter:drop-shadow(0 2px 2px #372c2433)}
+.ui-medal{display:inline-block;width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.34em;flex:none;filter:drop-shadow(0 1px 1px #34291b33)}.btn .ui-medal,.minor .ui-medal{width:1.65em;height:1.65em;vertical-align:-.48em}.big>.ui-medal,.timeout-hourglass>.ui-medal{display:block;width:1.45em;height:1.45em;margin:0 auto}.big>.art-icon{vertical-align:middle}.game-clock .ui-medal{width:1.4em;height:1.4em}.castle-status .ui-medal,.castle-status .art-icon,#message .ui-medal,#message .art-icon{vertical-align:-.28em;margin-right:.15em}.simple-dangers>div>span>.art-icon{font-size:inherit}.simple-dangers small .art-icon{font-size:inherit}.settings-options .ui-medal{vertical-align:-.4em}
+.castle-icon img.castle-panorama{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none}
+.new-art{background-image:none!important;display:inline-flex!important;align-items:center;justify-content:center;overflow:hidden;background-color:#ead8ad}.new-art img{width:100%;height:100%;object-fit:contain}.new-art [hidden]{display:none!important}.new-art span{font-size:.75em}.story-picture{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:9px}.story-picture[hidden],.brand-image[hidden]{display:none!important}.game-logo .logo-swords{display:none}.welcome .game-logo,.left-panel .game-logo{display:block}.brand-image{display:block;max-width:100%;max-height:18vh;object-fit:contain;margin:auto}.lang-choice{display:flex;justify-content:center;gap:6px;margin:6px auto}.lang-choice button{padding:5px 12px;border-radius:7px;border:1px solid #b18b49;background:#fff4d2;color:#493d2a}</style><script src="./i18n.js" defer></script></head><body><main><aside class="left-panel" aria-label="Personajes y turno"><header><small>AVENTURA COOPERATIVA</small><h1 class="game-logo"><img class="brand-image" src="./assets/logo-es.webp" alt="La princesa y los forajidos" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>La princesa y<br>los forajidos</span></h1><p>Rescate en Aleria</p></header><section class="player-area" aria-label="Personajes"><div id="heroes"></div><div class="turn clock-only"><div class="game-clock" id="gameClock" hidden><span id="clockIcon"></span><div><small>Tiempo restante</small><strong id="clockValue" role="timer" aria-live="off">25:00</strong></div><span class="clock-bar"><i id="clockBar"></i></span></div></div><div id="message" role="status" aria-live="polite"></div><div class="controls"><button class="btn share" id="share">Compartir vida</button></div></section></aside><div class="frame"><div id="board" aria-label="Tablero de 10 por 10 con castillo central"></div></div><aside class="right-panel" aria-label="Objetivos de la aventura"><div class="menu-area"><button type="button" class="settings-trigger" id="settingsOpen" aria-label="Menú" title="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menú</span></button></div><section class="mission" id="mission"><div class="missionhead"><span>Nuestra misión</span><span id="progress">0/17</span></div><div class="bar"><i id="bar"></i></div><div id="goals"></div><div id="castleStatus" class="castle-status" role="status"></div><section id="usableReserve" class="usable-reserve" hidden aria-label="Objetos para utilizar"><h3>Objetos para utilizar</h3><div id="usableItems"><button type="button" class="goal done" id="useMax" hidden aria-label="Usar Elixir curativo"></button><button type="button" class="goal done" id="revive" hidden aria-label="Usar elixir de la vida"></button></div></section></section><span id="storage" hidden>Partida guardada en este dispositivo</span></aside></main><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div><div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-label="Celebración del castillo" hidden></div><script>
+(()=>{'use strict';const $=id=>document.getElementById(id),KEY='outlaws-v1';const heroes=[['Princesa','👸','#ae467b'],['Arquero','🏹','#397d60'],['Ladrona','🗡️','#986024'],['Herrero','🔨','#485c78']];const types={meadow:['🌿','Pradera',61],heart:['❤️','Provisiones',5],rock:['🪨','Mazmorras',5],swamp:['🌳','Bosque maldito',3],rat:['🐀','Lobo salvaje',2],sand:['✋','Foso oculto',2],fire:['🔥','Incendio',2],vizzini:['🍷','Veneno',1],machine:['⚙️','Oso adiestrado',1],max:['🧙','Elixir curativo',1],cart:['🛒','Carreta',1],cloak:['🧥','Capa',1],sword:['⚔️','Espada',1],torch:['🕯️','Antorcha',1],horse:['🐎','Caballo',1],pill:['🍫','Elixir de la vida',1],kiss:['📯','Cuerno de llamada',1],mace:['🔨','Maza de pinchos',1],key:['🗝️','Llave',1]};const goals=['rock','rock','rock','rock','rock','swamp','swamp','swamp','cart','cloak','sword','torch','horse','pill','kiss','mace','key'],danger=['rat','sand','fire','vizzini','machine'],dice=['⚀','⚁','⚂','⚃','⚄','⚅'],edges=Array.from({length:100},(_,i)=>i).filter(i=>i<10||i>=90||i%10===0||i%10===9);const castleCells=new Set([43,44,45,46,53,54,55,56]);let s=null,rolling=false,castlePainted=false,celebrating=false,celebrationTimer=null,revealCell=-1,revealTimer=null,focusGame=null,focusTurn=-1,focusUntil=0,focusTimer=null;
+let audioCtx=null,soundPrefs={step:true,effects:true};
+try{const legacy=localStorage.getItem('outlaws-sound')!=='off';for(const k of ['step','effects']){const v=localStorage.getItem('outlaws-sound-'+k);soundPrefs[k]=v===null?legacy:v!=='off'}}catch(e){}
+function soundAllowed(kind){return soundPrefs[kind==='step'?'step':'effects']}
+function syncSound(){document.querySelectorAll('[data-sound]').forEach(b=>{const k=b.dataset.sound,on=soundPrefs[k],label=k==='step'?'Sonido de movimiento':'Sonido de efectos';b.innerHTML=(on&&k==='step'?'':uiIcon(on?'music':'muted')+' ')+label+(on?' · Activado':' · Desactivado');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Silenciar ':'Activar ')+label.toLowerCase());b.title=(on?'Silenciar ':'Activar ')+label.toLowerCase()})}
+function toggleSound(k){if(k!=='step'&&k!=='effects')return;soundPrefs[k]=!soundPrefs[k];try{localStorage.setItem('outlaws-sound-'+k,soundPrefs[k]?'on':'off')}catch(e){}syncSound();if(soundPrefs[k])playSound(k==='step'?'step':'good')}
+function prepareAudio(){
+if(!soundPrefs.step&&!soundPrefs.effects)return null;
+try{
+const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+if(!audioCtx||audioCtx.state==='closed')audioCtx=new AC();
+if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});
+return audioCtx;
+}catch(e){return null}
+}
+function playSound(kind){
+if(!soundAllowed(kind))return;
+try{
+const ctx=prepareAudio();if(!ctx)return;
+function schedule(){
+if(!soundAllowed(kind)||ctx.state!=='running')return;
+const good=kind==='good',notes=good?[[523.25,0,.15],[659.25,.11,.16],[783.99,.22,.18],[1046.5,.34,.35]]:[[392,.065,.28],[311.13,.415,.28],[261.63,.765,.52]];
+const start=ctx.currentTime+.025;
+if(kind==='timeout'){
+// Original dramatic minor-key defeat theme.
+const notes=[[392,0,.45,.15],[311.13,.56,.46,.15],[261.63,1.13,.50,.15],[196,1.75,.55,.14],[130.81,2.43,1.35,.15],[155.56,2.43,1.35,.055],[196,2.43,1.35,.055]];
+for(const [hz,offset,duration,level] of notes){
+const t=start+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type='triangle';osc.frequency.setValueAtTime(hz,t);
+gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.045);gain.gain.setValueAtTime(level*.85,t+duration*.64);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+return;
+}
+if(kind==='castle'||kind==='victory'){
+const final=kind==='victory';
+// Original short fanfare in C major; the last arrival adds a higher phrase.
+const melody=[[392,0,.15],[392,.19,.15],[523.25,.38,.32],[659.25,.76,.18],[783.99,1.0,.46],[659.25,1.52,.18],[783.99,1.76,.18],[1046.5,2.0,.76]];
+if(final)melody.push([783.99,2.87,.15],[987.77,3.06,.15],[1046.5,3.25,.74]);
+const harmony=[[261.63,.38,.32],[329.63,.76,.18],[392,1.0,.46],[261.63,2.0,.76],[329.63,2.0,.76],[523.25,2.0,.76]];
+if(final)harmony.push([261.63,3.25,.74],[392,3.25,.74],[659.25,3.25,.74]);
+const voices=[...melody.map(n=>[...n,.12]),...harmony.map(n=>[...n,.042])];
+for(const [hz,offset,duration,level] of voices){
+const t=start+.075+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type='triangle';osc.frequency.setValueAtTime(hz,t);
+gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.025);gain.gain.setValueAtTime(level*.8,t+duration*.60);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+return;
+}
+if(kind==='step'){
+const length=Math.floor(ctx.sampleRate*.038),buffer=ctx.createBuffer(1,length,ctx.sampleRate),samples=buffer.getChannelData(0);
+for(let j=0;j<length;j++){const t=j/ctx.sampleRate;samples[j]=((Math.random()*2-1)*.55+Math.sin(2*Math.PI*520*t)*.45)*Math.exp(-t*115)}
+const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),volume=ctx.createGain();
+source.buffer=buffer;filter.type='lowpass';filter.frequency.value=1350;volume.gain.value=.095;
+source.connect(filter);filter.connect(volume);volume.connect(ctx.destination);source.start(start);source.onended=()=>{source.disconnect();filter.disconnect();volume.disconnect()};return;
+}
+for(const [hz,offset,duration] of notes){
+const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset;
+osc.type=good?'sine':'triangle';osc.frequency.setValueAtTime(hz,t);
+gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(good?.16:.15,t+.025);
+if(!good){gain.gain.setValueAtTime(.15,t+duration-.085)}
+gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+}
+if(ctx.state==='running')schedule();else ctx.resume().then(schedule).catch(()=>{});
+}catch(e){}
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('storage').textContent='Partida guardada en este dispositivo'}catch(e){$('storage').textContent='Guardado no disponible'}}function load(){try{let v=JSON.parse(localStorage.getItem(KEY));if(v&&v.version===3&&v.tiles.length===100&&v.players.length>=1&&v.players.length<=4)return normalizePlayers(v)}catch(e){}return null}function open(h){$('dialog').innerHTML=h;$('overlay').hidden=false;$('dialog').scrollTop=0;syncFullscreen();syncSound()}function close(){$('overlay').hidden=true;$('dialog').innerHTML=''}
+function cleanName(value){return typeof value==='string'?value.trim().slice(0,24):''}
+function esc(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function normalizePlayers(v){let used=new Set();v.players.forEach((p,i)=>{let h=Number.isInteger(p.hero)&&p.hero>=0&&p.hero<heroes.length&&!used.has(p.hero)?p.hero:heroes.findIndex((_,j)=>!used.has(j));p.hero=h;used.add(h);p.name=cleanName(p.name)});v.mode=v.mode==='timed'&&Number.isFinite(v.deadline)?'timed':'classic';v.pillUsed=v.pillUsed===true;v.maxUsed=typeof v.maxUsed==='boolean'?v.maxUsed:v.tiles.some(t=>t.t==='max'&&t.used);v.players.forEach(p=>{p.inside=p.inside===true;p.skipTurn=p.skipTurn===true});return v}
+const artwork={"Princesa":[198,150,94],"Arquero":[405,150,94],"Ladrona":[603,150,94],"Herrero":[801,150,94],"meadow":[1092,150,94],"rock":[1311,150,94],"swamp":[1540,150,94],"rat":[192,405,80],"fire":[414,406,82],"vizzini":[630,405,80],"machine":[847,403,77],"heart":[1117,406,81],"max":[1343,404,78],"cart":[99,658,66],"cloak":[247,658,66],"sword":[385,659,65],"torch":[521,659,65],"horse":[654,659,65],"pill":[788,659,65],"kiss":[917,659,65],"key":[1055,659,65],"closed":[1228,657,69],"open":[1410,657,69],"reverse":[1609,657,72]};
+function reverseMark(){return '<svg class="reverse-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8Q68 22 86 24L81 52Q72 76 50 91Q28 76 19 52L14 24Q32 22 50 8Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M50 21C35 38 47 49 47 61C35 37 20 48 28 59C31 50 42 56 43 65H35V70H46L50 79L54 70H65V65H57C58 56 69 50 72 59C80 48 65 37 53 61C53 49 65 38 50 21Z" fill="currentColor"/></svg>'}
+function diceArt(v){const p=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][v]||[4];return '<svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="8" fill="#f9edcd" stroke="#aa8952" stroke-width="2"/><rect x="4" y="4" width="34" height="34" rx="6" fill="none" stroke="#fff9e9"/>'+p.map(i=>'<circle cx="'+(11+i%3*10)+'" cy="'+(11+Math.floor(i/3)*10)+'" r="3.1" fill="#4d3a2d"/>').join('')+'</svg>'}
+function castleScene(opened){return '<img class="castle-panorama" src="./assets/castle-'+(opened?'open':'closed')+'.webp" alt="" aria-hidden="true" draggable="false" onerror="this.hidden=true">'}
+const customArt={Arquero:'archer',Ladrona:'thief',Herrero:'blacksmith',rat:'wolf',sand:'pit',machine:'bear',rock:'dungeon',swamp:'forest',max:'healing',pill:'life',kiss:'horn',mace:'mace',provisions:'provisions'};
+const fallbackArt={Arquero:'🏹',Ladrona:'🗡️',Herrero:'🔨',rat:'🐺',sand:'🕳️',machine:'🐻',rock:'🏚️',swamp:'🌳',max:'🧪',pill:'✨',kiss:'📯',mace:'🔨',provisions:'🍎'};
+function art(t){if(customArt[t])return '<span class="art-icon new-art" aria-hidden="true"><img src="./assets/'+customArt[t]+'.webp" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+fallbackArt[t]+'</span></span>';return baseArt(t)}
+function baseArt(t){if(t==='sand')return '<span class="art-icon sand-art" aria-hidden="true"></span>';if(t==='reverse')return reverseMark();const crop=artwork[t];if(!crop)return types[t]?.[0]||'';const [x,y,r]=crop,d=r*2;
+return '<span class="art-icon" data-art="'+esc(t)+'" aria-hidden="true" style="--art-size:'+((1728/d)*100).toFixed(4)+'% '+((864/d)*100).toFixed(4)+'%;--art-pos:'+((x-r)/(1728-d)*100).toFixed(4)+'% '+((y-r)/(864-d)*100).toFixed(4)+'%"></span>'}
+const uiMedalFrame="<defs><radialGradient id=\"bg\" cx=\".32\" cy=\".23\" r=\".85\"><stop stop-color=\"#4a7770\"/><stop offset=\"1\" stop-color=\"#193b36\"/></radialGradient><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\".8\" y2=\"1\"><stop stop-color=\"#fae1a0\"/><stop offset=\".35\" stop-color=\"#d9ac5e\"/><stop offset=\".68\" stop-color=\"#98703b\"/><stop offset=\"1\" stop-color=\"#efd08b\"/></linearGradient><linearGradient id=\"p\" x1=\"0\" y1=\"0\" x2=\".8\" y2=\"1\"><stop stop-color=\"#fff0cb\"/><stop offset=\"1\" stop-color=\"#d3aa69\"/></linearGradient></defs><circle cx=\"60\" cy=\"60\" r=\"57\" fill=\"url(#g)\" stroke=\"#694a2a\" stroke-width=\"1.5\"/><circle cx=\"60\" cy=\"60\" r=\"51\" fill=\"url(#bg)\" stroke=\"#70512d\" stroke-width=\"1.5\"/><circle cx=\"60\" cy=\"60\" r=\"48.5\" fill=\"none\" stroke=\"#bc9b5a\" stroke-width=\".8\"/><path d=\"M12 60l4-3 4 3-4 3ZM108 60l-4-3-4 3 4 3Z\" fill=\"#d8b56f\"/>",uiMedalShapes={"time":"<path d=\"M29 19H91V27H29ZM29 93H91V101H29Z\" fill=\"url(#g)\" stroke=\"#654321\" stroke-width=\"2\"/><path d=\"M38 28V92M82 28V92\" stroke=\"#573c26\" stroke-width=\"8\"/><path d=\"M38 28V92M82 28V92\" stroke=\"url(#g)\" stroke-width=\"5\"/><path d=\"M45 29H75C75 46 69 50 63 57Q59 60 63 63C70 71 75 77 75 91H45C45 77 50 71 57 63Q61 60 57 57C50 50 45 46 45 29Z\" fill=\"#8eb5ad\" fill-opacity=\".45\" stroke=\"#e5e1be\" stroke-width=\"2\"/><path d=\"M47 38H73Q71 48 60 57Q49 48 47 38ZM47 89Q48 78 60 73Q72 78 73 89Z\" fill=\"url(#g)\"/><path d=\"M60 61V75M49 31V40\" stroke=\"#f9df9c\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>","music":"<path d=\"M45 76V34L88 23V66M45 43L88 32\" fill=\"none\" stroke=\"#51391f\" stroke-width=\"11\" stroke-linejoin=\"round\"/><path d=\"M45 76V34L88 23V66M45 43L88 32\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"7\" stroke-linejoin=\"round\"/><g fill=\"url(#g)\" stroke=\"#6b4927\" stroke-width=\"2\"><ellipse cx=\"33\" cy=\"82\" rx=\"15\" ry=\"10\" transform=\"rotate(-24 33 82)\"/><ellipse cx=\"76\" cy=\"72\" rx=\"15\" ry=\"10\" transform=\"rotate(-24 76 72)\"/></g><path d=\"M20 54q-9-6-3-15q7-9 15-4m54 53q11 8 16-1\" fill=\"none\" stroke=\"#c5a068\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>","muted":"<circle cx=\"60\" cy=\"25\" r=\"7\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4\"/><path d=\"M30 79Q39 69 40 49Q41 30 60 30Q79 30 80 49Q81 69 90 79L93 85Q60 98 27 85Z\" fill=\"url(#g)\" stroke=\"#654321\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"85\" rx=\"33\" ry=\"6\" fill=\"#714d2d\" stroke=\"#edce83\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"90\" r=\"6\" fill=\"#d9a956\"/><path d=\"M44 53Q44 36 55 35\" stroke=\"#fae2a0\" fill=\"none\" stroke-width=\"2\"/><path d=\"M28 94L92 26\" stroke=\"#4d3028\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M28 94L92 26\" stroke=\"#bc5340\" stroke-width=\"8\" stroke-linecap=\"round\"/>","book":"<path d=\"M17 36L57 40L60 44L63 40L103 36V88L62 94H58L17 88Z\" fill=\"#83472c\" stroke=\"#462d22\" stroke-width=\"3\"/><path d=\"M23 30Q44 24 60 40Q76 24 97 30L101 82Q76 78 60 91Q44 78 19 82Z\" fill=\"url(#p)\" stroke=\"#977043\" stroke-width=\"2\"/><path d=\"M60 40V91M24 84Q46 81 58 91M96 84Q74 81 62 91\" fill=\"none\" stroke=\"#916737\" stroke-width=\"1.7\"/><path d=\"M31 43q11-2 20 4m-21 7q12-2 21 4m-21 7q12-2 21 4m18-22q10-6 20-4m-20 15q10-6 20-4m-20 15q10-6 20-4\" stroke=\"#946c3b\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M75 84V100L81 94L87 99V81\" fill=\"#a94a36\" stroke=\"#713122\" stroke-width=\"1.5\"/>","scroll":"<path d=\"M32 27Q27 15 42 17L87 23Q97 25 92 38L84 84Q94 95 81 99L35 93Q19 91 25 78L32 27Z\" fill=\"url(#p)\" stroke=\"#805b32\" stroke-width=\"2.5\"/><path d=\"M32 27Q26 20 37 21Q44 22 40 31L83 36Q93 32 92 26M25 78Q35 76 38 85Q39 92 30 90\" stroke=\"#9b703d\" fill=\"none\" stroke-width=\"2\"/><path d=\"M45 43l34 4M43 53l32 4M41 63l29 4M39 73l17 2\" stroke=\"#926538\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M70 85L66 105L75 100L80 106L84 88\" fill=\"#a94737\" stroke=\"#5c3126\" stroke-width=\"1.5\"/><circle cx=\"77\" cy=\"84\" r=\"11\" fill=\"#b74d38\" stroke=\"#742e25\" stroke-width=\"2\"/><circle cx=\"77\" cy=\"84\" r=\"6\" fill=\"none\" stroke=\"#e39860\" stroke-width=\"1.5\"/>","dice":"<path d=\"M24 40L61 20L96 40L61 61Z\" fill=\"#f4deb0\" stroke=\"#735334\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M24 40L61 61V102L24 81Z\" fill=\"#c4a16b\" stroke=\"#735334\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M61 61L96 40V81L61 102Z\" fill=\"url(#p)\" stroke=\"#735334\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><g fill=\"#513b29\"><ellipse cx=\"48\" cy=\"37\" rx=\"5\" ry=\"3\"/><ellipse cx=\"61\" cy=\"45\" rx=\"5\" ry=\"3\"/><ellipse cx=\"74\" cy=\"37\" rx=\"5\" ry=\"3\"/><ellipse cx=\"35\" cy=\"56\" rx=\"3.3\" ry=\"5\" transform=\"rotate(-25 35 56)\"/><ellipse cx=\"50\" cy=\"85\" rx=\"3.3\" ry=\"5\" transform=\"rotate(-25 50 85)\"/><ellipse cx=\"79\" cy=\"71\" rx=\"3.8\" ry=\"5\" transform=\"rotate(25 79 71)\"/></g>","lock":"<path d=\"M40 54V37Q40 18 60 18Q80 18 80 37V54\" fill=\"none\" stroke=\"#543b26\" stroke-width=\"13\"/><path d=\"M40 54V37Q40 18 60 18Q80 18 80 37V54\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"9\"/><path d=\"M30 49H90V76Q90 95 60 102Q30 95 30 76Z\" fill=\"url(#g)\" stroke=\"#543b26\" stroke-width=\"2.5\"/><path d=\"M35 54H85V75Q85 90 60 96Q35 90 35 75Z\" fill=\"#8a623d\" stroke=\"#f2ce88\" stroke-width=\"1.7\"/><path d=\"M60 64a7 7 0 0 0-4 13l-4 10h16l-4-10a7 7 0 0 0-4-13Z\" fill=\"#342c23\" stroke=\"#e3bc76\" stroke-width=\"1.5\"/><g fill=\"#e6c481\"><circle cx=\"40\" cy=\"59\" r=\"2.5\"/><circle cx=\"80\" cy=\"59\" r=\"2.5\"/></g><path d=\"M43 67q-10 7 0 15m34-15q10 7 0 15\" fill=\"none\" stroke=\"#d4ab6c\" stroke-width=\"1.5\"/>"};
+function uiIcon(key){const shape=uiMedalShapes[key];if(!shape)return art(key);const xml='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'+uiMedalFrame+shape+'</svg>';return '<img class="ui-medal" alt="" aria-hidden="true" src="data:image/svg+xml,'+encodeURIComponent(xml)+'">'}
+const uiEmojiMap={'⏳':'time','⌛':'time','🎵':'music','🔇':'muted','📜':'scroll','📖':'book','🎲':'dice','🔒':'lock','❤️':'heart','🏰':'closed','🧙':'max','🍫':'pill','⚙️':'machine','👸':'Princesa','🐀':'rat','✋':'sand','🔥':'fire','🍷':'vizzini'};
+function illustratedRules(html){return html.replace(/⏳|⌛|🎵|🔇|📜|📖|🎲|🔒|❤️|🏰|🧙|🍫|⚙️|👸|🐀|✋|🔥|🍷/gu,e=>uiIcon(uiEmojiMap[e]))}
+function illustratedMessage(el,message){let value=String(message||'');const prefix=Object.keys(uiEmojiMap).find(e=>value.startsWith(e+' '));if(value.startsWith('👣 ')){el.textContent=value.slice('👣 '.length);return}if(!prefix){el.textContent=value;return}el.innerHTML=uiIcon(prefix==='🏰'?'open':uiEmojiMap[prefix])+' '+esc(value.slice(prefix.length+1))}
+function hero(i){return heroes[s.players[i].hero]}
+function playerLabel(i){let p=s.players[i];return hero(i)[0]+(p.name?' · '+p.name:'')}
+const simpleRules="<div class=\"simple-rules\"><p><b>👸 Elige tu personaje.</b> Tira el dado y descubre la última casilla de tu movimiento.</p><p><b>🏰 Encontrad todos los objetos y la llave</b> para abrir el castillo. Entrad todos para derrotar al rey Roderic.</p><p><b>¡Cuidado! Hay peligros en el camino.</b></p><div class=\"simple-dangers\"><div><span>🐀</span><b>Lobo salvaje</b><small>−1 ❤️</small></div><div><span>✋</span><b>Foso oculto</b><small>−1 ❤️ y pierdes el siguiente turno</small></div><div><span>🔥</span><b>Incendio</b><small>−1 ❤️</small></div><div><span>🍷</span><b>Veneno</b><small>−1 ❤️</small></div><div><span>⚙️</span><b>Oso adiestrado</b><small>1 jugador: −1 ❤️ · Varios: todas las vidas</small></div></div><p><b>❤️ Compartid vidas</b> para proteger a vuestros compañeros.</p><p>❤️ Provisiones: +1 vida. 🧙 Elixir curativo: guardadlo en la reserva común y usadlo una sola vez para que cualquier héroe vivo recupere hasta 3 corazones, sin perder los extra. El elixir de la vida es para resucitar.</p><p>🍫 Guardad el elixir de la vida para resucitar a un compañero con 3 vidas. Solo una vez.</p><p>⏳ En contrarreloj, todos debéis entrar al castillo antes de que pasen 25 minutos.</p></div>";
+function welcome(){
+open('<section class="welcome"><div class="welcome-castle">'+art('closed')+'</div><div class="welcome-kicker">AVENTURA COOPERATIVA</div><h2 class="game-logo"><img class="brand-image" src="./assets/logo-es.webp" alt="La princesa y los forajidos" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>La princesa y<br>los forajidos</span></h2><p class="welcome-sub">Rescate en Aleria</p><div class="welcome-heroes">'+heroes.map(h=>art(h[0])).join(' ')+'</div><button class="minor fullscreen-control" data-fullscreen>⛶ Pantalla completa</button><button class="minor sound-control" data-sound="step" aria-label="Silenciar movimiento">Movimiento</button> <button class="minor sound-control" data-sound="effects" aria-label="Silenciar efectos">Efectos</button><button class="btn welcome-help" id="story">'+uiIcon('scroll')+' Historia</button><button class="btn welcome-help" id="howTo">'+uiIcon('book')+' Cómo jugar</button><button class="btn welcome-play" id="playNow">'+uiIcon('dice')+' Empezar a jugar</button></section>');
+$('story').onclick=showStory;$('howTo').onclick=showRules;$('playNow').onclick=setup;
+}
+function showStory(){
+open('<section class="welcome-story"><img class="story-picture" src="./assets/story.webp" alt="" onerror="this.hidden=true"><h2>La historia</h2><div class="story-text"><p>El malvado rey Roderic de Brumark ha conquistado el castillo de Aleria y ha capturado al rey Edward. La princesa ha logrado escapar y, junto a tres valientes forajidos, deberá recorrer el reino, reunir los objetos necesarios y entrar en el castillo para rescatarlo. Solo si trabajan juntos podrán devolver la paz a Aleria.</p></div><button class="btn welcome-play" id="playNow">Comenzar aventura</button><button class="minor" id="storyBack">← Volver</button></section>');
+$('playNow').onclick=setup;$('storyBack').onclick=welcome;
+}
+function openSettings(){
+if(rolling||revealCell!==-1||celebrating||expireIfNeeded())return;
+open('<section class="settings-menu"><div class="settings-emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg></div><h2>Ajustes</h2><div class="settings-options"><button type="button" class="minor" id="settingsNew">Nueva partida</button><button type="button" class="minor" id="settingsRules">'+uiIcon('book')+' Cómo jugar</button><button type="button" class="minor fullscreen-control" data-fullscreen>Pantalla completa</button><button type="button" class="minor sound-control" data-sound="step">Sonido de movimiento</button><button type="button" class="minor sound-control" data-sound="effects">Sonido de efectos</button></div><p class="settings-save">'+esc($('storage').textContent)+'</p><button type="button" class="btn" id="settingsClose">Volver al juego</button></section>');
+$('settingsNew').onclick=()=>{if(!s||s.result||confirm('¿Empezar una partida nueva? Se perderá la partida actual.'))welcome()};
+$('settingsRules').onclick=showGameRules;$('settingsClose').onclick=close;
+}
+function showGameRules(){
+open('<section class="welcome-rules"><h2>Cómo jugar</h2>'+illustratedRules(simpleRules)+'<button class="btn" id="gameRulesBack">Volver a ajustes</button></section>');
+$('gameRulesBack').onclick=openSettings;
+}
+function showRules(){
+open('<section class="welcome-rules"><h2>Cómo jugar</h2>'+illustratedRules(simpleRules)+'<button class="btn welcome-play" id="playNow">'+uiIcon('dice')+' Empezar a jugar</button><button class="minor" id="rulesBack">← Volver</button></section>');
+$('playNow').onclick=setup;$('rulesBack').onclick=welcome;
+}
+function setup(){
+let draft=s?s.players.map(p=>({hero:p.hero,name:p.name||''})):heroes.map((_,i)=>({hero:i,name:''}));
+open('<div class="big setup-crown">'+art('closed')+'</div><h2>Elegid vuestros personajes</h2><p>Escoged un héroe y escribid vuestro nombre.</p><label for="count">Número de personajes</label><select id="count"><option value="1">1 jugador</option><option value="2">2 personajes</option><option value="3">3 personajes</option><option value="4">4 personajes</option></select><div id="playerSetup" class="player-setup"></div><fieldset class="game-mode"><legend>Modalidad de juego</legend><label><input type="radio" name="gameMode" value="classic" checked><span>'+uiIcon('closed')+' <b>Clásica</b><small>Sin límite de tiempo</small></span></label><label><input type="radio" name="gameMode" value="timed"><span>'+uiIcon('time')+' <b>Contrarreloj</b><small>25 minutos</small></span></label></fieldset><button class="btn" id="begin">¡A la aventura!</button>'+(s?'<button class="minor" id="cancel">Continuar partida</button>':'<button class="minor" id="setupBack">← Volver</button>'));
+$('count').value=String(draft.length);
+function draw(){
+$('playerSetup').innerHTML=draft.map((p,i)=>'<div class="setup-player" style="--c:'+heroes[p.hero][2]+'"><div class="setup-avatar">'+art(heroes[p.hero][0])+'</div><div class="setup-fields"><label for="char'+i+'">Jugador '+(i+1)+'</label><select id="char'+i+'" data-character="'+i+'">'+heroes.map((h,j)=>'<option value="'+j+'" '+(j===p.hero?'selected':'')+'>'+h[0]+'</option>').join('')+'</select><input type="text" id="name'+i+'" data-name="'+i+'" value="'+esc(p.name)+'" maxlength="24" placeholder="Tu nombre (opcional)" aria-label="Nombre del jugador '+(i+1)+'" autocomplete="off"></div></div>').join('');
+$('playerSetup').querySelectorAll('[data-name]').forEach(input=>input.oninput=()=>{draft[Number(input.dataset.name)].name=input.value});
+$('playerSetup').querySelectorAll('[data-character]').forEach(select=>select.onchange=()=>{let i=Number(select.dataset.character),h=Number(select.value),other=draft.findIndex((p,j)=>j!==i&&p.hero===h),old=draft[i].hero;if(other!==-1)draft[other].hero=old;draft[i].hero=h;draw()});
+}
+$('count').onchange=()=>{let n=Number($('count').value);if(n<draft.length)draft=draft.slice(0,n);while(draft.length<n){let h=heroes.findIndex((_,j)=>!draft.some(p=>p.hero===j));draft.push({hero:h,name:''})}draw()};
+$('begin').onclick=()=>start(draft,$('dialog').querySelector('input[name="gameMode"]:checked')?.value==='timed'?'timed':'classic');if(s)$('cancel').onclick=close;else $('setupBack').onclick=welcome;draw()
+}
+function makeBoard(){
+const places=Array.from({length:100},(_,i)=>i).filter(i=>!castleCells.has(i));const connected=new Set([places[Math.floor(Math.random()*places.length)]]);
+while(connected.size<5){const frontier=[...new Set([...connected].flatMap(i=>neighbors({pos:i})))].filter(i=>!connected.has(i)&&!castleCells.has(i));connected.add(frontier[Math.floor(Math.random()*frontier.length)])}
+const deck=[];Object.keys(types).filter(t=>t!=='rock').forEach(t=>{for(let i=0;i<types[t][2];i++)deck.push(t)});shuffle(deck);
+return Array.from({length:100},(_,i)=>({t:castleCells.has(i)?'castle':connected.has(i)?'rock':deck.pop(),seen:false,used:false}));
+}
+function start(draft,mode='classic'){clearLanding();clearTimeout(celebrationTimer);celebrating=false;$('celebration').hidden=true;s={version:3,mode:mode==='timed'?'timed':'classic',deadline:mode==='timed'?Date.now()+25*60*1000:null,finishedAt:null,tiles:makeBoard(),players:draft.map((p,i)=>({pos:-1-i,hp:3,inside:false,skipTurn:false,hero:p.hero,name:cleanName(p.name)})),turn:0,roll:0,left:0,result:'',gift:false,pillUsed:false,maxUsed:false,celebrations:shuffle([0,1,2,3]),msg:'¡Comienza la aventura! Tirad el dado.'};rolling=false;castlePainted=false;close();render()}
+function count(t){return s.tiles.filter(x=>x.t===t&&x.seen).length}function got(t,i){return count(t)>goals.slice(0,i).filter(x=>x===t).length}function progress(){return goals.filter(got).length}function neighbors(p){if(p.pos<0)return edges.slice();let i=p.pos,r=Math.floor(i/10),c=i%10,a=[];if(r>0)a.push(i-10);if(r<9)a.push(i+10);if(c>0)a.push(i-1);if(c<9)a.push(i+1);return a}function unlocked(){return progress()===goals.length}
+function outsideAlive(){return s.players.some(p=>p.hp>0&&!p.inside)}
+function insideCount(){return s.players.filter(p=>p.inside).length}
+function valid(){return s&&revealCell===-1&&!s.result&&!s.notice&&!s.gift&&!rolling&&s.roll&&s.left>0&&s.players[s.turn].hp>0&&!s.players[s.turn].inside?neighbors(s.players[s.turn]).filter(i=>!castleCells.has(i)||unlocked()):[]}function pillAvailable(){return count('pill')>0&&!s.pillUsed}function maxAvailable(){return count('max')>0&&!s.maxUsed}function maxEligible(p){return p.hp>0&&p.hp<3}function canUseMax(){return !!(s&&!s.result&&!s.notice&&!s.gift&&!rolling&&revealCell===-1&&!celebrating&&maxAvailable()&&s.players.some(maxEligible))}
+function allDown(){return s.players.every(p=>p.hp===0)}
+function canRevive(){return pillAvailable()&&s.players.some(p=>p.hp===0)}
+function check(){if(s.result)return;if(unlocked()&&s.players.every(p=>p.inside)){s.result='win';s.left=0;s.msg='¡Todos los héroes han entrado en el castillo!'}else if(s.players.filter(p=>p.hp===0).length>(s.pillUsed?0:1)||(!outsideAlive()&&!pillAvailable())||(allDown()&&!pillAvailable())){s.result='lose';s.left=0;s.msg='Ya no es posible que todos los héroes entren en el castillo.'}if(s.result&&s.mode==='timed'&&!s.finishedAt)s.finishedAt=Date.now()}
+const CLOCK_LIMIT=25*60*1000;let warnedGame=null,warnedThresholds=new Set();
+function paintClock(){
+const el=$('gameClock');if(!s||s.mode!=='timed'){el.hidden=true;return}
+el.hidden=false;const remaining=Math.max(0,s.deadline-(s.finishedAt||Date.now())),secs=Math.ceil(remaining/1000);
+$('clockValue').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+$('clockBar').style.width=(Math.min(1,remaining/CLOCK_LIMIT)*100)+'%';
+if(warnedGame!==s){warnedGame=s;warnedThresholds=new Set()} if(!s.result&&remaining>0){for(const m of [10,5,1]){if(remaining<=m*60000&&!warnedThresholds.has(m)){warnedThresholds.add(m);if(remaining>m*60000-1800)playSound('timeout')}}} el.className='game-clock'+(remaining<=60000?' critical':remaining<=300000?' warning':'')+(s.result?' stopped':'');
+}
+function expireIfNeeded(){
+if(!s||s.mode!=='timed'||s.result||Date.now()<s.deadline)return false;
+s.result='lose';s.lossReason='timeout';s.finishedAt=s.deadline;s.left=0;s.roll=0;s.notice=null;s.gift=false;s.msg='⏳ ¡Se ha acabado el tiempo! No habéis llegado antes de la coronación.';
+rolling=false;celebrating=false;clearLanding();clearTimeout(celebrationTimer);close();render();showTimeout();return true;
+}
+function clockTick(){if(!expireIfNeeded())paintClock()}
+function showTimeout(){
+const box=$('celebration');box.className='celebration timeout-scene';box.setAttribute('aria-label','Se ha acabado el tiempo');
+box.innerHTML='<div class="timeout-gates" aria-hidden="true"><i></i><i></i></div><div class="celebration-content timeout-content"><div class="timeout-hourglass">'+uiIcon('time')+'</div><h2>¡Se acabó el tiempo!</h2><p>Las puertas del castillo se han cerrado.</p><p>La coronación de Roderic ha comenzado... ¡Roderic ha ganado esta vez!</p><strong>00:00</strong><div class="timeout-actions"><button class="minor celebration-skip" id="timeoutContinue">Continuar</button>'+(soundPrefs.effects?'<button class="minor timeout-replay" id="timeoutReplay">Repetir melodía</button>':'')+'</div></div>';
+box.hidden=false;playSound('timeout');celebrating=true;
+const done=()=>{if(!celebrating)return;celebrating=false;clearTimeout(celebrationTimer);box.hidden=true;box.innerHTML='';box.setAttribute('aria-label','Celebración del castillo');ending()};
+$('timeoutContinue').onclick=done;if(soundPrefs.effects)$('timeoutReplay').onclick=()=>playSound('timeout');celebrationTimer=null;
+}
+function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function syncFullscreen(){document.querySelectorAll('[data-fullscreen]').forEach(b=>{b.textContent=fullscreenActive()?'⛶ Salir de pantalla completa':'⛶ Pantalla completa';b.setAttribute('aria-pressed',String(fullscreenActive()))})}
+async function toggleFullscreen(){try{
+if(fullscreenActive()){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document)}
+else{const root=document.documentElement,enter=root.requestFullscreen||root.webkitRequestFullscreen;if(!enter)throw Error('No disponible');if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'});else await enter.call(root)}
+}catch(e){alert('El navegador no ha permitido la pantalla completa. En Chrome, abre el menú ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio. Abre el juego desde su icono.')}syncFullscreen()}
+function celebrate(i){
+if(celebrating)return;celebrating=true;
+const box=$('celebration'),last=s.players.every(p=>p.inside);
+playSound(last?'victory':'castle');
+if(!Array.isArray(s.celebrations)||s.celebrations.length!==4)s.celebrations=shuffle([0,1,2,3]);
+const mode=s.celebrations[Math.max(0,insideCount()-1)%4],variants=['confetti','stars','flags','fireworks'],icons=['◆','★','⚑','✦'],names=['¡Bienvenido al castillo!','¡Una llegada brillante!','¡El castillo te recibe!','¡Una entrada triunfal!'];
+const colors=['#f4d27d','#fff5db','#df8c9b','#86c6a1','#8ab6d6','#d1a5ee'];
+let particles=Array.from({length:mode===2?18:mode===3?42:36},(_,j)=>{let angle=j*2.39996,dist=30+Math.random()*55;return '<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--y:'+(15+Math.random()*70).toFixed(1)+'%;--dx:'+(Math.cos(angle)*dist).toFixed(1)+'vmin;--dy:'+(Math.sin(angle)*dist).toFixed(1)+'vmin;--delay:'+(Math.random()*.7).toFixed(2)+'s;--spin:'+(Math.random()*700-350).toFixed(0)+'deg;--color:'+colors[j%colors.length]+';--sz:'+(9+Math.random()*20).toFixed(0)+'px">'+icons[mode]+'</i>'}).join('');
+box.className='celebration '+variants[mode];box.innerHTML='<div class="celebration-particles" aria-hidden="true">'+particles+'</div><div class="celebration-halo" aria-hidden="true"></div><div class="celebration-content"><div class="celebration-castle">'+art('open')+'</div><div class="celebration-hero" style="--c:'+hero(i)[2]+'">'+art(hero(i)[0])+'</div><h2>'+ (last?'¡Todos dentro del castillo!':names[mode])+'</h2><p>'+esc(playerLabel(i))+' ha llegado a salvo</p><strong>'+insideCount()+' / '+s.players.length+' dentro</strong><button class="minor celebration-skip" id="celebrationSkip">Continuar</button></div>';
+box.hidden=false;save();
+const done=()=>{if(!celebrating)return;celebrating=false;clearTimeout(celebrationTimer);box.hidden=true;box.innerHTML='';afterTurn()};
+$('celebrationSkip').onclick=done;celebrationTimer=setTimeout(done,last?4200:3200);
+}
+function afterTurn(){if(expireIfNeeded())return;check();if(s.result){render();ending()}else if(!outsideAlive()&&canRevive()){render();revive(true)}else next()}
+function revive(forced=false){
+if(!s||s.result||s.notice||s.gift||rolling||revealCell!==-1||celebrating||!canRevive())return;
+forced=forced||!outsideAlive();
+open('<article class="discovery health"><div class="discovery-kicker">ELIXIR DE LA VIDA</div><div class="discovery-art"><span>'+art('pill')+'</span></div><h2>¡Devuelve la vida a un héroe!</h2><p>Elige un personaje sin vidas. Recuperará tres corazones. El elixir de la vida se usa una sola vez.</p><div class="gift-grid">'+s.players.map((p,i)=>p.hp===0?'<button class="gift-choice" data-revive="'+i+'" style="--c:'+hero(i)[2]+'"><span class="gift-avatar">'+art(hero(i)[0])+'</span><b>'+esc(playerLabel(i))+'</b><span>'+lifeIcons(0)+' → '+lifeIcons(3)+'</span></button>':'').join('')+'</div>'+(forced?'':'<button class="minor" id="cancel">Guardar para después</button>')+'</article>');
+$('dialog').querySelectorAll('[data-revive]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.revive);if(!canRevive()||!s.players[i]||s.players[i].hp!==0)return;s.pillUsed=true;s.players[i].hp=3;s.msg='🍫 ¡'+playerLabel(i)+' ha vuelto a la vida!';close();if(forced){s.turn=i;s.roll=0;s.left=0}render()});
+if(!forced)$('cancel').onclick=close;
+}
+function useMax(){
+if(expireIfNeeded()||!canUseMax())return;
+open('<article class="discovery health"><div class="discovery-kicker">RESERVA DEL EQUIPO</div><div class="discovery-art"><span>'+art('max')+'</span></div><h2>¡Elixir curativo!</h2><p>Elige un héroe vivo para recuperar hasta tres corazones. Solo se puede usar una vez.</p><div class="gift-grid">'+s.players.map((p,i)=>maxEligible(p)?'<button type="button" class="gift-choice" data-max="'+i+'" style="--c:'+hero(i)[2]+'"><span class="gift-avatar">'+art(hero(i)[0])+'</span><b>'+esc(playerLabel(i))+'</b><span class="gift-hp">'+lifeIcons(p.hp)+' → '+lifeIcons(3)+'</span></button>':'').join('')+'</div><button class="minor" id="cancel">Guardar para después</button></article>');
+$('dialog').querySelectorAll('[data-max]').forEach(b=>b.onclick=()=>{if(expireIfNeeded()||!canUseMax())return;const i=Number(b.dataset.max),p=s.players[i];if(!p||!maxEligible(p))return;p.hp=3;s.maxUsed=true;const tile=s.tiles.find(t=>t.t==='max');if(tile)tile.used=true;s.msg='🧙 ¡Elixir curativo ha recuperado los corazones de '+playerLabel(i)+'!';close();playSound('good');render()});
+$('cancel').onclick=close;
+}
+function canRoll(){return !!(s&&revealCell===-1&&!rolling&&!s.roll&&!s.result&&!s.notice&&!s.gift&&s.players[s.turn].hp>0&&!s.players[s.turn].inside)}
+function heroCardStatus(a,i){if(a.inside)return 'Dentro del castillo';if(a.hp===0)return 'Necesita elixir de la vida';if(s.result)return '';if(a.skipTurn)return 'Pierde el próximo turno';if(i!==s.turn)return a.pos<0?'En la salida':'';if(rolling)return 'Tirando…';if(revealCell!==-1||s.notice||s.gift)return 'Descubriendo ficha…';if(!s.roll)return a.pos<0?'¡Toca tu tarjeta!':'Toca tu tarjeta o ficha';if(s.left)return (a.pos<0?'Elige el borde · ':'')+s.left+(s.left===1?' paso restante':' pasos restantes');return 'Fin del turno'}
+function heroDie(a,i){if(i!==s.turn||s.result||a.inside||a.hp===0)return '';const ready=canRoll();return '<span class="hero-die '+(ready?'ready':'')+'" aria-hidden="true"><span class="die" id="die">'+diceArt(s.roll||1)+'</span></span>'}
+function beginTurnFocus(){
+clearTimeout(focusTimer);focusGame=s;focusTurn=s.turn;focusUntil=Date.now()+3000;
+focusTimer=setTimeout(()=>{focusUntil=0;document.querySelectorAll('#board .turn-arrow').forEach(el=>el.remove())},3000);
+}
+function render(){if(!s)return;if(!s.result&&(focusGame!==s||focusTurn!==s.turn))beginTurnFocus();let p=s.players[s.turn],moves=valid(),rollFromBoard=canRoll()&&p.pos>=0;$('board').classList.toggle('turn-focus',!s.result);$('settingsOpen').disabled=!!(rolling||revealCell!==-1||celebrating);const arrowVisible=!s.result&&Date.now()<focusUntil;$('heroes').style.setProperty('--n',s.players.length);$('share').hidden=s.players.length===1;$('heroes').innerHTML=s.players.map((a,i)=>'<div class="hero '+(s.turn===i&&!s.result?'active ':'')+(a.hp===0?'dead':'')+(s.turn===i&&canRoll()?' roll-ready':'')+'" '+(s.turn===i&&canRoll()?'role="button" tabindex="0" aria-label="Tirar el dado de '+esc(playerLabel(i))+'" title="Tirar el dado"':'')+' style="--c:'+hero(i)[2]+'"><div class="avatar">'+art(hero(i)[0])+'</div><b>'+hero(i)[0]+'</b>'+(a.name?'<span class="player-name">'+esc(a.name)+'</span>':'')+'<div class="hp" aria-label="'+a.hp+' vidas">'+lifeIcons(a.hp)+'</div><small>'+heroCardStatus(a,i)+'</small>'+heroDie(a,i)+'</div>').join('');$('share').disabled=!!(revealCell!==-1||s.result||s.notice||s.gift||rolling||!(s.players.filter(x=>x.hp>0).length>1&&s.players.some(x=>x.hp>1)));$('usableReserve').hidden=!maxAvailable()&&!pillAvailable();$('useMax').hidden=!maxAvailable();$('useMax').innerHTML='<span>'+art('max')+'</span><small>Elixir curativo</small>';$('useMax').disabled=!canUseMax();$('useMax').title=canUseMax()?'Recuperar hasta 3 corazones':'Guardado · necesita un héroe vivo con menos de 3 corazones';$('revive').hidden=!pillAvailable();$('revive').innerHTML='<span>'+art('pill')+'</span><small>Elixir de la vida</small>';$('revive').disabled=!!(revealCell!==-1||s.result||s.notice||s.gift||rolling||celebrating||!canRevive());$('revive').title=canRevive()?'Resucitar a un héroe':'Guardado · necesita un héroe sin vidas';
+const opened=unlocked(),animate=opened&&!castlePainted&&!s.notice;if(opened&&!s.notice)castlePainted=true;
+const castleMoves=moves.filter(i=>castleCells.has(i));
+const castleTokens=s.players.map((b,j)=>b.inside?'<span class="castle-token" style="--c:'+hero(j)[2]+'" title="'+esc(playerLabel(j))+'">'+art(hero(j)[0])+'</span>':'').join('');
+$('board').innerHTML=s.tiles.map((a,i)=>{if(castleCells.has(i)){if(i!==43)return '';return '<button type="button" class="castle-tile '+(opened?'unlocked':'locked')+(animate?' castle-flip':'')+(castleMoves.length?' valid':'')+'" '+(castleMoves.length?'data-i="'+castleMoves[0]+'"':'disabled')+' aria-label="'+(opened?'Castillo abierto. '+insideCount()+' de '+s.players.length+' personajes dentro':'Castillo cerrado. Encuentra todos los objetivos y la llave')+'"><span class="castle-icon">'+castleScene(opened)+'</span><strong>'+(opened?'CASTILLO ABIERTO':'CASTILLO CERRADO')+'</strong><small>'+(opened?insideCount()+'/'+s.players.length+' dentro':'Encuentra los 17 objetivos')+'</small><span class="castle-tokens">'+castleTokens+'</span></button>'}let t=a.t,cls=!a.seen?'hidden':danger.includes(t)?'danger':goals.includes(t)?'found':'normal';let symbol=!a.seen?art('reverse'):art(t==='heart'?'provisions':t),occupants=s.players.map((b,j)=>({b,j})).filter(({b,j})=>!b.inside&&b.pos===i&&!(j===s.turn&&(revealCell===i||(!s.result&&s.left>0&&s.left<s.roll))));const rollHere=rollFromBoard&&p.pos===i;const tokens=occupants.map(({b,j})=>'<span class="token '+(b.hp===0?'dead ':'')+(j===s.turn&&!s.result?'active-token':'')+'" style="--c:'+hero(j)[2]+'" title="'+esc(playerLabel(j))+'" aria-label="'+esc(playerLabel(j))+'">'+art(hero(j)[0])+'</span>').join('');return '<button type="button" class="tile '+cls+(occupants.length&&revealCell!==i?' occupied-tile':'')+(rollHere?' roll-here':'')+(revealCell===i?' landing-reveal':'')+(moves.includes(i)?' valid':'')+(p.pos===i&&!p.inside&&!s.result?' current':'')+'" style="grid-row:'+(Math.floor(i/10)+1)+';grid-column:'+(i%10+1)+'" data-i="'+i+'" '+(rollHere?'data-roll-here="true" title="Toca para tirar el dado" ': '')+(moves.includes(i)||rollHere?'':'disabled')+' aria-label="'+(rollHere?'Tirar el dado de '+esc(playerLabel(s.turn))+'. ':'')+'Casilla '+(i+1)+': '+(!a.seen?'oculta':types[t][1]+(a.used?' (ya utilizada)':''))+'"><span class="tile-symbol">'+symbol+'</span>'+(occupants.length?'<span class="tokens n'+occupants.length+'">'+tokens+'</span>':'')+(arrowVisible&&p.pos===i&&!p.inside&&revealCell!==i?'<span class="turn-arrow" aria-hidden="true" style="--arrow-delay:-'+Math.max(0,3000-(focusUntil-Date.now()))+'ms"><svg viewBox="0 0 36 40"><path d="M11 2H25V17H34L18 37L2 17H11Z" fill="#ffdf59" stroke="#60371b" stroke-width="3" stroke-linejoin="round"/></svg></span>':'')+'</button>'}).join('');$('goals').innerHTML=goals.map((t,i)=>'<div class="goal '+(got(t,i)?'done':'')+'" title="'+types[t][1]+'"><span>'+art(t)+'</span><small>'+types[t][1]+'</small>'+'</div>').join('');$('progress').textContent=progress()+'/'+goals.length;$('bar').style.width=progress()/goals.length*100+'%';$('castleStatus').innerHTML=opened?art('open')+' Castillo abierto · '+insideCount()+'/'+s.players.length+' dentro':uiIcon('lock')+' Castillo cerrado · Encuentra la llave y todos los objetivos';illustratedMessage($('message'),s.msg);paintClock();save()}
+function roll(){if(expireIfNeeded()||!canRoll())return;rolling=true;const rollingGame=s;let value=Math.floor(Math.random()*6)+1;render();let tick=0,timer=setInterval(()=>{if(s!==rollingGame||s.result||expireIfNeeded()){clearInterval(timer);return}if(++tick>=7){clearInterval(timer);rolling=false;s.roll=value;s.left=value;s.msg='🎲 ¡'+value+'! '+(s.players[s.turn].pos<0?'Elige cualquier casilla iluminada del borde.':'Pulsa una casilla iluminada.');render()}else if($('die'))$('die').innerHTML=diceArt(1+Math.floor(Math.random()*6))},70)}function clearLanding(){clearTimeout(revealTimer);revealTimer=null;revealCell=-1}
+function finishLanding(i){
+clearLanding();revealCell=i;const game=s;
+render();
+revealTimer=setTimeout(()=>{
+if(s!==game)return;
+clearLanding();
+if(expireIfNeeded())return;
+render();
+if(s.notice)showDiscovery();else afterTurn();
+},2000);
+}
+function move(i){
+if(expireIfNeeded()||!valid().includes(i))return;
+playSound('step');
+let p=s.players[s.turn],a=s.tiles[i],fresh=!a.seen,t=a.t,oldHp=p.hp;p.pos=i;s.left--;if(castleCells.has(i)){p.inside=true;s.left=0;s.notice=null;s.msg='🏰 ¡'+playerLabel(s.turn)+' ha entrado en el castillo!';if(s.players.every(x=>x.inside))check();render();celebrate(s.turn);return;}
+if(s.left>0){s.msg='Quedan '+s.left+' pasos. Solo se descubre la última casilla.';render();return;}
+a.seen=true;s.msg=fresh?'Has descubierto '+types[t][1]+'.':'Sigue explorando.';
+let notice=null;
+if(t==='sand'){
+p.hp=Math.max(0,p.hp-1);p.skipTurn=p.hp>0;s.msg='¡Foso oculto! Pierdes un corazón y el siguiente turno.';
+notice={t,kind:'danger',title:'¡Foso oculto!',description:'¡Has caído en un foso oculto! Pierdes un corazón y el siguiente turno.'+(p.hp===0?' Necesitas el elixir de la vida para volver.':''),before:oldHp,after:p.hp};
+}else if(['rat','fire','vizzini'].includes(t)){
+p.hp=Math.max(0,p.hp-1);s.msg=types[t][0]+' ¡'+types[t][1]+'! Pierdes un corazón.';
+notice={t,kind:'danger',title:t==='vizzini'?'¡Veneno!':t==='rat'?'¡Un lobo salvaje!':'¡Incendio!',description:({rat:'¡Un lobo salvaje te ha atacado!',fire:'¡Un incendio te ha sorprendido!',vizzini:'¡Has bebido una poción envenenada!'})[t]+' Pierdes un corazón.'+(p.hp===0?' Necesitas el elixir de la vida para volver.':''),before:oldHp,after:p.hp};
+}else if(t==='machine'){
+const solo=s.players.length===1;
+p.hp=solo?Math.max(0,p.hp-1):0;
+s.msg=solo?'⚙️ ¡El oso! Pierdes un corazón.':'⚙️ ¡El oso! '+playerLabel(s.turn)+' necesita ayuda.';
+notice={t,kind:'danger',title:'¡El oso adiestrado!',description:'¡El oso adiestrado de Roderic te ha atacado! '+(solo?'Pierdes un corazón.'+(p.hp===0?' Necesitas el elixir de la vida para volver.':''):'Pierdes todos tus corazones. Solo el elixir de la vida puede devolverte la vida.'),before:oldHp,after:p.hp};
+}else if(t==='heart'&&!a.used){
+a.used=true;s.gift=true;s.msg='❤️ ¡Provisiones para el equipo!';
+notice={t,kind:'health',title:'¡Has encontrado provisiones!',description:'¡Las provisiones os devuelven las fuerzas! '+(s.players.length===1?'Recupera un corazón, aunque ya tengas tres.':'Recupera un corazón o entrégaselo a un compañero, esté donde esté.')};
+}else if(t==='max'&&fresh&&!s.maxUsed){
+s.msg='¡Elixir curativo guardado para el equipo!';
+notice={t,kind:'health',title:'¡Has encontrado el elixir curativo!',description:'El elixir podrá devolver las fuerzas a uno de vuestros compañeros cuando más lo necesitéis. Guardadlo para que un héroe vivo recupere hasta tres corazones. Solo se puede usar una vez.'};
+}else if(fresh&&goals.includes(t)){
+s.msg='¡Habéis encontrado '+types[t][1]+'!';
+const storyDiscoveries={
+ rock:['¡Las mazmorras!','Cada paso os acerca un poco más a vuestro destino.'],
+ swamp:['¡El bosque maldito!','Ni siquiera este temible lugar podrá detener vuestra aventura.'],
+ cart:['¡Has encontrado la carreta!','Será fundamental para llevar a cabo vuestro plan de asalto al castillo.'],
+ cloak:['¡Has conseguido la capa especial!','Con ella podréis pasar inadvertidos ante los guardias de Brumark.'],
+ sword:['¡Has conseguido una espada!','Os servirá para enfrentaros a los guardias de Roderic.'],
+ torch:['¡Has encontrado la antorcha!','Con ella podréis iluminar los pasadizos del castillo.'],
+ horse:['¡Has encontrado los caballos blancos!','Ya tenéis una forma de escapar del castillo cuando rescatéis al rey Edward.'],
+ kiss:['¡El cuerno de llamada!','Servirá para reunir a los aliados de Aleria.'], mace:['¡La maza de pinchos!','Os ayudará a superar las defensas de Brumark.'],
+ key:['¡Has conseguido la llave del castillo!','Los planes del rey Roderic están a punto de fracasar.'],
+ pill:['¡El elixir de la vida!','Guardadla bien: podrá devolver la vida a uno de vuestros compañeros. Se usa una sola vez y devuelve tres corazones.']
+};
+const [title,description]=storyDiscoveries[t];notice={t,kind:'goal',title,description};
+$('mission').classList.remove('pulse');void $('mission').offsetWidth;$('mission').classList.add('pulse');
+}
+if(p.hp===0){s.left=0;s.msg+=' ¡Necesita el elixir de la vida!'}
+s.notice=notice;check();if(notice)playSound(notice.kind==='danger'?'bad':'good');finishLanding(i);
+}
+function dismissDiscovery(){s.notice=null;close();afterTurn()}
+function lifeIcons(n){const base=Math.min(3,Math.max(0,n)),extra=Math.max(0,n-3);return art('heart').repeat(base)+('<span class="empty-heart">'+art('heart')+'</span>').repeat(3-base)+(extra?'<span class="extra-hp" title="'+extra+' corazones extra">+'+extra+' '+art('heart')+'</span>':'')}
+function showDiscovery(){
+let n=s.notice;if(!n||!types[n.t])return;
+const p=s.players[s.turn],kind=n.kind,life=Number.isInteger(n.before)?'<div class="life-change"><span>'+lifeIcons(n.before)+'</span><span class="life-arrow">→</span><span>'+lifeIcons(n.after)+'</span></div>':'';
+const isGift=n.t==='heart'&&s.gift;
+const choices=isGift&&s.players.length===1?'<button class="btn discovery-continue" data-gift="0">'+art('heart')+' Recuperar una vida</button>':isGift?'<div class="discovery-question">¿Quién recibe el corazón?</div><div class="gift-grid">'+s.players.map((x,i)=>x.hp>0?'<button class="gift-choice" type="button" data-gift="'+i+'" style="--c:'+hero(i)[2]+'"><span class="gift-avatar">'+art(hero(i)[0])+'</span><b>'+esc(playerLabel(i))+'</b><span class="gift-hp">'+lifeIcons(x.hp)+'</span><small>'+(i===s.turn?'Quedármelo':'Regalar corazón')+'</small></button>':'').join('')+'</div>':'<button class="btn discovery-continue" id="discoveryContinue">Continuar →</button>';
+const tally=kind==='goal'?'<div class="discovery-count">✓ '+progress()+' / 17 fichas encontradas</div>':'';
+open('<article class="discovery '+(kind==='goal'?'mission-discovery':kind)+'"><div class="discovery-kicker">'+(kind==='goal'?'TESORO DE LA MISIÓN':kind==='danger'?'¡CUIDADO!':'¡BUENAS NOTICIAS!')+'</div><div class="discovery-art" role="img" aria-label="'+esc(types[n.t][1])+'"><span>'+art(n.t)+'</span></div><div class="discovery-owner">'+art(hero(s.turn)[0])+' '+esc(playerLabel(s.turn))+'</div><h2>'+esc(n.title)+'</h2><p>'+esc(n.description)+'</p>'+life+tally+choices+'</article>');
+if(isGift){$('dialog').querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.gift);if(!s.gift||!s.players[i]||s.players[i].hp===0)return;s.players[i].hp++;s.gift=false;s.msg='❤️ ¡'+playerLabel(i)+' ha recibido un corazón!';dismissDiscovery()})}
+else $('discoveryContinue').onclick=dismissDiscovery;
+}
+function heartGift(){if(!s.notice)s.notice={t:'heart',kind:'health',title:'¡Has encontrado provisiones!',description:'Elige qué personaje recupera una vida.'};showDiscovery()}
+function next(){if(!s||s.result||s.notice||s.gift||rolling||s.left>0||(!s.roll&&s.players[s.turn].hp>0))return;const skipped=[];for(let d=1;d<=s.players.length*2;d++){let i=(s.turn+d)%s.players.length,p=s.players[i];if(p.hp>0&&!p.inside){if(p.skipTurn){p.skipTurn=false;skipped.push(playerLabel(i));continue}s.turn=i;break}}s.roll=0;s.left=0;beginTurnFocus();s.msg=unlocked()?'🏰 ¡Castillo abierto! '+playerLabel(s.turn)+', tira el dado y llega al castillo.':s.players.length===1?'¡Tira el dado de nuevo!':'Turno de '+playerLabel(s.turn)+'. ¡Tira el dado!';if(skipped.length)s.msg='Turno perdido por el foso: '+skipped.join(', ')+'. '+s.msg;render()}function share(){open('<div class="big">'+art('heart')+'</div><h2>Compartir corazones</h2><p>¿Quién regala una vida?</p><div class="choices">'+s.players.map((p,i)=>p.hp>1&&s.players.some((x,j)=>j!==i&&x.hp>0)?'<button data-donor="'+i+'">'+art(hero(i)[0])+' '+esc(playerLabel(i))+' · '+p.hp+' '+art('heart')+'</button>':'').join('')+'</div><button class="minor" id="cancel">Cancelar</button>');$('dialog').querySelectorAll('[data-donor]').forEach(b=>b.onclick=()=>recipient(Number(b.dataset.donor)));$('cancel').onclick=close}function recipient(i){open('<h2>'+art(hero(i)[0])+' '+esc(playerLabel(i))+' regala '+art('heart')+'</h2><p>¿Quién recibe el corazón?</p><div class="choices">'+s.players.map((p,j)=>j!==i&&p.hp>0?'<button data-recipient="'+j+'">'+art(hero(j)[0])+' '+esc(playerLabel(j))+' · '+p.hp+' '+art('heart')+'</button>':'').join('')+'</div><button class="minor" id="cancel">Atrás</button>');$('dialog').querySelectorAll('[data-recipient]').forEach(b=>b.onclick=()=>{let j=Number(b.dataset.recipient);if(i!==j&&s.players[i].hp>1&&s.players[j]&&s.players[j].hp>0){s.players[i].hp--;s.players[j].hp++;s.msg='❤️ '+playerLabel(i)+' ha ayudado a '+playerLabel(j)+'.';close();render()}});$('cancel').onclick=share}function ending(){const win=s.result==='win';open('<section class="victory-card"><img class="story-picture" src="./assets/'+(win?'victory':'defeat')+'.webp" alt="" onerror="this.hidden=true"><h2>'+(win?'¡Victoria!':'Derrota')+'</h2><p>'+(win?'Habéis rescatado al rey Edward, derrotado a Roderic y devuelto la paz al reino de Aleria.':'Roderic ha consolidado su poder en Aleria y el rey Edward sigue prisionero. ¡Volved a intentarlo!')+'</p><button class="btn" id="again">'+(win?'Otra aventura':'Reintentar')+'</button><button class="minor" id="view">Ver tablero</button></section>');$('again').onclick=setup;$('view').onclick=close}
+document.addEventListener('click',e=>{if(e.target.closest('[data-fullscreen]'))toggleFullscreen();const soundButton=e.target.closest('[data-sound]');if(soundButton)toggleSound(soundButton.dataset.sound)});document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);syncFullscreen();syncSound();$('clockIcon').innerHTML=uiIcon('time');$('share').innerHTML=art('heart')+' Compartir vida';document.querySelectorAll('details .simple-rules').forEach(el=>el.innerHTML=illustratedRules(el.innerHTML));
+function boardClick(e){const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;const i=Number(b.dataset.i);if(b.dataset.rollHere==='true'){if(canRoll()&&s.players[s.turn].pos===i)roll();return}move(i)}
+$('board').addEventListener('click',boardClick);$('heroes').addEventListener('click',e=>{if(e.target.closest('.hero.roll-ready')&&canRoll())roll()});$('heroes').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hero.roll-ready')&&canRoll()){e.preventDefault();roll()}});$('useMax').onclick=useMax;$('share').onclick=share;$('revive').onclick=()=>revive(false);$('settingsOpen').onclick=openSettings;s=load();if(s){if(expireIfNeeded()){}else if(s.notice){render();showDiscovery()}else if(s.gift){render();heartGift()}else if(s.result){render();ending()}else {check();if(s.result){render();ending()}else if(!outsideAlive()&&canRevive()){render();revive(true)}else if((s.roll&&s.left===0)||s.players[s.turn].hp===0||s.players[s.turn].inside){s.left=0;next()}else render()}}else welcome();
+document.addEventListener('pointerdown',prepareAudio,true);document.addEventListener('keydown',prepareAudio,true);document.addEventListener('click',e=>{prepareAudio();if(expireIfNeeded()){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener('visibilitychange',clockTick);window.addEventListener('pageshow',clockTick);setInterval(clockTick,250);clockTick();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();</script></body></html>
