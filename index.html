@@ -320,7 +320,7 @@ function schedule(){
 if(!soundAllowed(kind)||ctx.state!=='running')return;
 const good=kind==='good',notes=good?[[523.25,0,.15],[659.25,.11,.16],[783.99,.22,.18],[1046.5,.34,.35]]:[[392,.065,.28],[311.13,.415,.28],[261.63,.765,.52]];
 const start=ctx.currentTime+.025;
-if(kind==='bell'){for(let n=0;n<3;n++){for(const [hz,level] of [[392,.085],[784,.045],[1176,.021]]){const t=start+n*.65,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.81)}}return;} if(kind==='timeout'){
+if(kind==='bell'||kind==='final-bell'){for(let n=0;n<(kind==='final-bell'?6:3);n++){for(const [hz,level] of [[392,.085],[784,.045],[1176,.021]]){const t=start+n*.65,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.81)}}return;} if(kind==='timeout'){
 // Original dramatic minor-key defeat theme.
 const notes=[[392,0,.45,.15],[311.13,.56,.46,.15],[261.63,1.13,.50,.15],[196,1.75,.55,.14],[130.81,2.43,1.35,.15],[155.56,2.43,1.35,.055],[196,2.43,1.35,.055]];
 for(const [hz,offset,duration,level] of notes){
@@ -452,9 +452,9 @@ function clockTick(){if(!expireIfNeeded())paintClock()}
 function showTimeout(){
 const box=$('celebration');box.className='celebration timeout-scene';box.setAttribute('aria-label','Se ha acabado el tiempo');
 box.innerHTML='<div class="timeout-gates" aria-hidden="true"><i></i><i></i></div><div class="celebration-content timeout-content"><div class="timeout-hourglass">'+uiIcon('time')+'</div><h2>¡Se acabó el tiempo!</h2><p>Las puertas del castillo se han cerrado.</p><p>La coronación de Roderic ha comenzado... ¡Roderic ha ganado esta vez!</p><strong>00:00</strong><div class="timeout-actions"><button class="minor celebration-skip" id="timeoutContinue">Continuar</button>'+(soundPrefs.effects?'<button class="minor timeout-replay" id="timeoutReplay">Repetir melodía</button>':'')+'</div></div>';
-box.hidden=false;playSound('timeout');celebrating=true;
+box.hidden=false;playSound('final-bell');celebrating=true;
 const done=()=>{if(!celebrating)return;celebrating=false;clearTimeout(celebrationTimer);box.hidden=true;box.innerHTML='';box.setAttribute('aria-label','Celebración del castillo');ending()};
-$('timeoutContinue').onclick=done;if(soundPrefs.effects)$('timeoutReplay').onclick=()=>playSound('timeout');celebrationTimer=null;
+$('timeoutContinue').onclick=done;if(soundPrefs.effects)$('timeoutReplay').onclick=()=>playSound('final-bell');celebrationTimer=null;
 }
 function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function syncFullscreen(){document.querySelectorAll('[data-fullscreen]').forEach(b=>{b.textContent=fullscreenActive()?'⛶ Salir de pantalla completa':'⛶ Pantalla completa';b.setAttribute('aria-pressed',String(fullscreenActive()))})}
