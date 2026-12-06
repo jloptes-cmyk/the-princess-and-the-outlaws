@@ -561,7 +561,7 @@ clearLanding();
 if(expireIfNeeded())return;
 render();
 if(s.notice)showDiscovery();else afterTurn();
-},2000);
+},1200);
 }
 function move(i){
 if(expireIfNeeded()||!valid().includes(i))return;
