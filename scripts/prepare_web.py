@@ -19,6 +19,7 @@ ending-defeat bell
 ASSETS = ["assets/" + n + ".webp" for n in ART] + [
     "assets/shield-transparent-192.png", "assets/shield-transparent-512.png",
     "assets/shared-atlas.png",
+    "assets/bell-warning.mp3", "assets/bell-defeat.mp3",
 ]
 
 def make_transparent(path):

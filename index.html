@@ -336,28 +336,68 @@ body{background:radial-gradient(ellipse at 35% 10%,#faf3e3 0%,#e9dec4 70%,#dbccb
 </style><script src="./i18n.js?v=9" defer></script></head><body><main><aside class="left-panel" aria-label="Personajes y turno"><header><small>AVENTURA COOPERATIVA</small><h1 class="game-logo"><img class="brand-image" src="./assets/logo-es.webp" alt="La princesa y los forajidos" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>La princesa y<br>los forajidos</span></h1><p>Rescate en Aleria</p></header><section class="player-area" aria-label="Personajes"><div id="heroes"></div><div class="turn clock-only"><div class="game-clock" id="gameClock" hidden><span id="clockIcon"></span><div><small>Tiempo restante</small><strong id="clockValue" role="timer" aria-live="off">25:00</strong></div><span class="clock-bar"><i id="clockBar"></i></span></div></div><div id="message" role="status" aria-live="polite"></div><div class="controls"><button class="btn share" id="share">Compartir vida</button></div></section></aside><div class="frame"><div id="board" aria-label="Tablero de 10 por 10 con castillo central"></div></div><aside class="right-panel" aria-label="Objetivos de la aventura"><div class="menu-area"><button type="button" class="settings-trigger" id="settingsOpen" aria-label="Menú" title="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menú</span></button></div><section class="mission" id="mission"><div class="missionhead"><span id="missionTitle">Nuestra misión</span><span id="progress">0/17</span></div><div class="bar"><i id="bar"></i></div><div id="goals"></div><div id="castleStatus" class="castle-status" role="status"></div><section id="usableReserve" class="usable-reserve" hidden aria-label="Objetos para utilizar"><h3>Objetos para utilizar</h3><div id="usableItems"><button type="button" class="goal done" id="useMax" hidden aria-label="Usar Elixir curativo"></button><button type="button" class="goal done" id="revive" hidden aria-label="Usar elixir de la vida"></button></div></section></section><span id="storage" hidden>Partida guardada en este dispositivo</span></aside></main><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div><div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-label="Celebración del castillo" hidden></div><div id="clockWarning" role="status" aria-live="polite" aria-atomic="true" hidden></div><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),KEY='outlaws-v1';const heroes=[['Princesa','👸','#ae467b'],['Arquero','🏹','#397d60'],['Ladrona','🗡️','#986024'],['Herrero','🔨','#485c78']];const types={meadow:['🌿','Pradera',61],heart:['❤️','Provisiones',5],rock:['🪨','Mazmorras',5],swamp:['🌳','Bosque maldito',3],rat:['🐺','Lobo salvaje',2],sand:['🕳️','Foso oculto',2],fire:['🔥','Incendio',2],vizzini:['🍷','Veneno',1],machine:['🐻','Oso adiestrado',1],max:['🧪','Elixir curativo',1],cart:['🛒','Carreta',1],cloak:['🧥','Capa',1],sword:['⚔️','Espada',1],torch:['🕯️','Antorcha',1],horse:['🐎','Caballo',1],pill:['✨','Elixir de la vida',1],kiss:['📯','Cuerno de llamada',1],mace:['🔨','Maza de pinchos',1],key:['🗝️','Llave',1]};const goals=['rock','rock','rock','rock','rock','swamp','swamp','swamp','cart','cloak','sword','torch','horse','pill','kiss','mace','key'],danger=['rat','sand','fire','vizzini','machine'],dice=['⚀','⚁','⚂','⚃','⚄','⚅'],edges=Array.from({length:100},(_,i)=>i).filter(i=>i<10||i>=90||i%10===0||i%10===9);const castleCells=new Set([43,44,45,46,53,54,55,56]);let s=null,rolling=false,castlePainted=false,celebrating=false,celebrationTimer=null,revealCell=-1,revealTimer=null,focusGame=null,focusTurn=-1,focusUntil=0,focusTimer=null;
 let audioCtx=null,soundPrefs={step:true,effects:true};
+const BELL_FILES={bell:'./assets/bell-warning.mp3','final-bell':'./assets/bell-defeat.mp3'};
+let bellGeneration=0,bellKind=null,bellNodes=[],bellBufferContext=null;
+const bellBuffers=new Map();
+function loadBellBuffer(ctx,kind){
+ if(bellBufferContext!==ctx){bellBuffers.clear();bellBufferContext=ctx}
+ if(!bellBuffers.has(kind))bellBuffers.set(kind,fetch(BELL_FILES[kind]).then(r=>{if(!r.ok)throw Error('Bell unavailable');return r.arrayBuffer()}).then(data=>ctx.decodeAudioData(data)).catch(()=>null));
+ return bellBuffers.get(kind);
+}
+function stopBell(){
+ bellGeneration++;bellKind=null;
+ for(const node of bellNodes){try{node.stop()}catch(e){}try{node.disconnect()}catch(e){}}
+ bellNodes=[];
+}
+function stopDefeatBell(){if(bellKind==='final-bell')stopBell()}
+function playBell(kind){
+ stopBell();if(!soundAllowed(kind))return;
+ const ctx=prepareAudio();if(!ctx)return;
+ const generation=bellGeneration;bellKind=kind;
+ const active=()=>generation===bellGeneration&&soundAllowed(kind);
+ const ready=ctx.state==='running'?Promise.resolve():ctx.resume();
+ Promise.all([loadBellBuffer(ctx,kind),ready]).then(([buffer])=>{
+  if(!active()||ctx.state!=='running')return;
+  if(buffer){
+   const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);bellNodes.push(source);
+   source.onended=()=>{try{source.disconnect()}catch(e){}if(active()){bellNodes=[];bellKind=null}};
+   source.start();
+  }else{
+   // Temporary fallback when the supplied MP3 assets have not been uploaded.
+   const start=ctx.currentTime+.025,count=kind==='final-bell'?6:1;
+   for(let n=0;n<count;n++)for(const [hz,level] of [[392,.085],[784,.045],[1176,.021]]){
+    const t=start+n*.65,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.8);
+    o.connect(g);g.connect(ctx.destination);bellNodes.push(o);o.start(t);o.stop(t+.81);
+    o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}if(active()){bellNodes=bellNodes.filter(node=>node!==o);if(!bellNodes.length)bellKind=null}};
+   }
+  }
+ }).catch(()=>{if(active())stopBell()});
+}
 try{const legacy=localStorage.getItem('outlaws-sound')!=='off';for(const k of ['step','effects']){const v=localStorage.getItem('outlaws-sound-'+k);soundPrefs[k]=v===null?legacy:v!=='off'}}catch(e){}
 function soundAllowed(kind){return soundPrefs[kind==='step'?'step':'effects']}
 function syncSound(){document.querySelectorAll('[data-sound]').forEach(b=>{const k=b.dataset.sound,on=soundPrefs[k],label=k==='step'?'Sonido de movimiento':'Sonido de efectos';b.innerHTML=(on&&k==='step'?'':uiIcon(on?'music':'muted')+' ')+label+(on?' · Activado':' · Desactivado');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Silenciar ':'Activar ')+label.toLowerCase());b.title=(on?'Silenciar ':'Activar ')+label.toLowerCase()})}
-function toggleSound(k){if(k!=='step'&&k!=='effects')return;soundPrefs[k]=!soundPrefs[k];try{localStorage.setItem('outlaws-sound-'+k,soundPrefs[k]?'on':'off')}catch(e){}syncSound();if(soundPrefs[k])playSound(k==='step'?'step':'good')}
+function toggleSound(k){if(k!=='step'&&k!=='effects')return;soundPrefs[k]=!soundPrefs[k];if(k==='effects'&&!soundPrefs[k])stopBell();try{localStorage.setItem('outlaws-sound-'+k,soundPrefs[k]?'on':'off')}catch(e){}syncSound();if(soundPrefs[k])playSound(k==='step'?'step':'good')}
 function prepareAudio(){
 if(!soundPrefs.step&&!soundPrefs.effects)return null;
 try{
 const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
 if(!audioCtx||audioCtx.state==='closed')audioCtx=new AC();
+if(soundPrefs.effects){loadBellBuffer(audioCtx,'bell');loadBellBuffer(audioCtx,'final-bell')}
 if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});
 return audioCtx;
 }catch(e){return null}
 }
 function playSound(kind){
 if(!soundAllowed(kind))return;
+if(kind==='bell'||kind==='final-bell'){playBell(kind);return}
 try{
 const ctx=prepareAudio();if(!ctx)return;
 function schedule(){
 if(!soundAllowed(kind)||ctx.state!=='running')return;
 const good=kind==='good',notes=good?[[523.25,0,.15],[659.25,.11,.16],[783.99,.22,.18],[1046.5,.34,.35]]:[[392,.065,.28],[311.13,.415,.28],[261.63,.765,.52]];
 const start=ctx.currentTime+.025;
-if(kind==='bell'||kind==='final-bell'){for(let n=0;n<(kind==='final-bell'?6:3);n++){for(const [hz,level] of [[392,.085],[784,.045],[1176,.021]]){const t=start+n*.65,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.81)}}return;} if(kind==='timeout'){
+if(kind==='timeout'){
 // Original dramatic minor-key defeat theme.
 const notes=[[392,0,.45,.15],[311.13,.56,.46,.15],[261.63,1.13,.50,.15],[196,1.75,.55,.14],[130.81,2.43,1.35,.15],[155.56,2.43,1.35,.055],[196,2.43,1.35,.055]];
 for(const [hz,offset,duration,level] of notes){
@@ -403,7 +443,7 @@ osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration
 if(ctx.state==='running')schedule();else ctx.resume().then(schedule).catch(()=>{});
 }catch(e){}
 }
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('storage').textContent='Partida guardada en este dispositivo'}catch(e){$('storage').textContent='Guardado no disponible'}}function load(){try{let v=JSON.parse(localStorage.getItem(KEY));if(validSavedGame(v))return normalizePlayers(v)}catch(e){}return null}function open(h){$('dialog').innerHTML=h;$('overlay').hidden=false;$('dialog').scrollTop=0;syncFullscreen();syncSound()}function close(){$('overlay').hidden=true;$('dialog').innerHTML=''}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function save(){try{localStorage.setItem(KEY,JSON.stringify(s));$('storage').textContent='Partida guardada en este dispositivo'}catch(e){$('storage').textContent='Guardado no disponible'}}function load(){try{let v=JSON.parse(localStorage.getItem(KEY));if(validSavedGame(v))return normalizePlayers(v)}catch(e){}return null}function open(h){stopDefeatBell();$('dialog').innerHTML=h;$('overlay').hidden=false;$('dialog').scrollTop=0;syncFullscreen();syncSound()}function close(){stopDefeatBell();$('overlay').hidden=true;$('dialog').innerHTML=''}
 function validSavedGame(v){
  if(!v||v.version!==3||!Array.isArray(v.tiles)||v.tiles.length!==100||!Array.isArray(v.players)||v.players.length<1||v.players.length>4)return false;
  const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
@@ -440,6 +480,7 @@ const simpleRules="<div class=\"simple-rules\"><p><b>👸 Elige tu personaje.</b
 const soloRules="<div class=\"simple-rules\"><p><b>👸 Elige tu personaje.</b> Tira el dado y descubre la última casilla de tu movimiento.</p><p><b>🏰 Encuentra todos los objetivos y la llave</b> para abrir el castillo. Entra para derrotar al rey Roderic.</p><p>¡Cuidado! Hay peligros en el camino.</p><div class=\"simple-dangers\"><div><span>🐀</span><b>Lobo salvaje</b><small>−1 ❤️</small></div><div><span>✋</span><b>Foso oculto</b><small>−1 ❤️</small></div><div><span>🔥</span><b>Incendio</b><small>−1 ❤️</small></div><div><span>🍷</span><b>Veneno</b><small>−1 ❤️</small></div><div><span>⚙️</span><b>Oso adiestrado</b><small>−1 ❤️</small></div></div><p>❤️ Provisiones: +1 vida. Recupera un corazón, aunque ya tengas tres.</p><p>🧙 Elixir curativo: guárdalo para recuperar hasta tres corazones. Solo se puede usar una vez.</p><p>🍫 Guarda el elixir de la vida para resucitar con tres corazones si pierdes todas tus vidas. Solo se puede usar una vez.</p><p>⏳ En contrarreloj, debes entrar al castillo antes de que pasen 25 minutos.</p></div>";
 let newGameDraft=null;
 function abandonForNewGame(){
+ stopBell();
  newGameDraft=s?s.players.map(p=>({hero:p.hero,name:p.name||''})):null;
  clearLanding();clearTimeout(celebrationTimer);clearTimeout(focusTimer);celebrating=false;rolling=false;
  s=null;focusGame=null;focusTurn=-1;castlePainted=false;
@@ -488,7 +529,7 @@ while(connected.size<5){const frontier=[...new Set([...connected].flatMap(i=>nei
 const deck=[];Object.keys(types).filter(t=>t!=='rock').forEach(t=>{for(let i=0;i<types[t][2];i++)deck.push(t)});shuffle(deck);
 return Array.from({length:100},(_,i)=>({t:castleCells.has(i)?'castle':connected.has(i)?'rock':deck.pop(),seen:false,used:false}));
 }
-function start(draft,mode='classic'){newGameDraft=null;clearLanding();clearTimeout(celebrationTimer);celebrating=false;$('celebration').hidden=true;s={version:3,mode:mode==='timed'?'timed':'classic',deadline:mode==='timed'?Date.now()+25*60*1000:null,finishedAt:null,clockWarnings:[],tiles:makeBoard(),players:draft.map((p,i)=>({pos:-1-i,hp:3,inside:false,skipTurn:false,hero:p.hero,name:cleanName(p.name)})),turn:0,roll:0,left:0,result:'',gift:false,pillUsed:false,maxUsed:false,celebrations:shuffle([0,1,2,3]),msg:draft.length===1?"¡Comienza la aventura! Tira el dado.":'¡Comienza la aventura! Tirad el dado.'};rolling=false;castlePainted=false;close();render()}
+function start(draft,mode='classic'){stopBell();newGameDraft=null;clearLanding();clearTimeout(celebrationTimer);celebrating=false;$('celebration').hidden=true;s={version:3,mode:mode==='timed'?'timed':'classic',deadline:mode==='timed'?Date.now()+25*60*1000:null,finishedAt:null,clockWarnings:[],tiles:makeBoard(),players:draft.map((p,i)=>({pos:-1-i,hp:3,inside:false,skipTurn:false,hero:p.hero,name:cleanName(p.name)})),turn:0,roll:0,left:0,result:'',gift:false,pillUsed:false,maxUsed:false,celebrations:shuffle([0,1,2,3]),msg:draft.length===1?"¡Comienza la aventura! Tira el dado.":'¡Comienza la aventura! Tirad el dado.'};rolling=false;castlePainted=false;close();render()}
 function count(t){return s.tiles.filter(x=>x.t===t&&x.seen).length}function got(t,i){return count(t)>goals.slice(0,i).filter(x=>x===t).length}function progress(){return goals.filter(got).length}function neighbors(p){if(p.pos<0)return edges.slice();let i=p.pos,r=Math.floor(i/10),c=i%10,a=[];if(r>0)a.push(i-10);if(r<9)a.push(i+10);if(c>0)a.push(i-1);if(c<9)a.push(i+1);return a}function unlocked(){return progress()===goals.length}
 function outsideAlive(){return s.players.some(p=>p.hp>0&&!p.inside)}
 function insideCount(){return s.players.filter(p=>p.inside).length}
@@ -523,7 +564,7 @@ checkClockWarnings(remaining); el.className='game-clock'+(remaining<=60000?' cri
 function expireIfNeeded(){
 if(!s||s.mode!=='timed'||s.result||Date.now()<s.deadline)return false;
 s.result='lose';s.lossReason='timeout';s.finishedAt=s.deadline;s.left=0;s.roll=0;s.notice=null;s.gift=false;s.msg=(isSolo()?"⏳ ¡Se ha acabado el tiempo! No has llegado antes de la coronación.":"⏳ ¡Se ha acabado el tiempo! No habéis llegado antes de la coronación.");
-rolling=false;celebrating=false;clearLanding();clearTimeout(celebrationTimer);celebrationTimer=null;const box=$('celebration');box.hidden=true;box.innerHTML='';box.setAttribute('aria-label','Celebración del castillo');close();render();playSound('final-bell');ending();return true;
+rolling=false;celebrating=false;clearLanding();clearTimeout(celebrationTimer);celebrationTimer=null;const box=$('celebration');box.hidden=true;box.innerHTML='';box.setAttribute('aria-label','Celebración del castillo');close();render();ending();return true;
 }
 function clockTick(){if(!expireIfNeeded())paintClock()}
 function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
@@ -653,10 +694,10 @@ function next(){if(!s||s.result||s.notice||s.gift||rolling||s.left>0||(!s.roll&&
  if(dead>0)return bilingual('Un compañero ha caído y no disponéis de ningún elixir de la vida para revivirlo.','A companion has fallen, and you have no Elixir of Life to revive them.');
  return bilingual('Ya no es posible que todos los héroes entren en el castillo.','Not all heroes can enter the castle anymore.');
 }
-function ending(){const win=s.result==='win';open('<section class="victory-card"><div class="ending-illustration"><img class="ending-picture" src="./assets/ending-'+(win?'victory':'defeat')+'.webp" alt="" onerror="this.hidden=true"></div><h2>'+(win?'¡Victoria!':'Derrota')+'</h2>'+(win?'':'<p class="loss-headline">'+bilingual('Esta vez, Roderic ha ganado.','This time, Roderic has won.')+'</p><p class="loss-reason">'+lossExplanation()+'</p>')+'<p>'+(win?(isSolo()?"Has rescatado al rey Edward, derrotado a Roderic y devuelto la paz al reino de Aleria.":"Habéis rescatado al rey Edward, derrotado a Roderic y devuelto la paz al reino de Aleria."):(isSolo()?"Roderic ha consolidado su poder en Aleria y el rey Edward sigue prisionero. ¡Vuelve a intentarlo!":"Roderic ha consolidado su poder en Aleria y el rey Edward sigue prisionero. ¡Volved a intentarlo!"))+'</p><button class="btn" id="again">'+(win?'Otra aventura':'Reintentar')+'</button><button class="minor" id="view">Ver tablero</button></section>');$('again').onclick=setup;$('view').onclick=close}
+function ending(playDefeat=true){stopBell();const win=s.result==='win';open('<section class="victory-card"><div class="ending-illustration"><img class="ending-picture" src="./assets/ending-'+(win?'victory':'defeat')+'.webp" alt="" onerror="this.hidden=true"></div><h2>'+(win?'¡Victoria!':'Derrota')+'</h2>'+(win?'':'<p class="loss-headline">'+bilingual('Esta vez, Roderic ha ganado.','This time, Roderic has won.')+'</p><p class="loss-reason">'+lossExplanation()+'</p>')+'<p>'+(win?(isSolo()?"Has rescatado al rey Edward, derrotado a Roderic y devuelto la paz al reino de Aleria.":"Habéis rescatado al rey Edward, derrotado a Roderic y devuelto la paz al reino de Aleria."):(isSolo()?"Roderic ha consolidado su poder en Aleria y el rey Edward sigue prisionero. ¡Vuelve a intentarlo!":"Roderic ha consolidado su poder en Aleria y el rey Edward sigue prisionero. ¡Volved a intentarlo!"))+'</p><button class="btn" id="again">'+(win?'Otra aventura':'Reintentar')+'</button><button class="minor" id="view">Ver tablero</button></section>');$('again').onclick=setup;$('view').onclick=close;if(!win&&playDefeat)playSound('final-bell')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-fullscreen]'))toggleFullscreen();const soundButton=e.target.closest('[data-sound]');if(soundButton)toggleSound(soundButton.dataset.sound)});document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);syncFullscreen();syncSound();$('clockIcon').innerHTML=uiIcon('time');$('share').innerHTML=art('heart')+' Compartir vida';document.querySelectorAll('details .simple-rules').forEach(el=>el.innerHTML=illustratedRules(el.innerHTML));
 function boardClick(e){const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;const i=Number(b.dataset.i);if(b.dataset.rollHere==='true'){if(canRoll()&&s.players[s.turn].pos===i)roll();return}move(i)}
-$('board').addEventListener('click',boardClick);$('heroes').addEventListener('click',e=>{if(e.target.closest('.hero.roll-ready')&&canRoll())roll()});$('heroes').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hero.roll-ready')&&canRoll()){e.preventDefault();roll()}});$('useMax').onclick=useMax;$('share').onclick=share;$('revive').onclick=()=>revive(false);$('settingsOpen').onclick=openSettings;s=load();if(s){if(expireIfNeeded()){}else if(s.notice){render();showDiscovery()}else if(s.gift){render();heartGift()}else if(s.result){render();ending()}else {check();if(s.result){render();ending()}else if(!outsideAlive()&&canRevive()){render();revive(true)}else if((s.roll&&s.left===0)||s.players[s.turn].hp===0||s.players[s.turn].inside){s.left=0;next()}else render()}}else welcome();
-document.addEventListener('pointerdown',prepareAudio,true);document.addEventListener('keydown',prepareAudio,true);document.addEventListener('click',e=>{prepareAudio();if(expireIfNeeded()){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener('visibilitychange',clockTick);window.addEventListener('pageshow',clockTick);setInterval(clockTick,250);clockTick();
+$('board').addEventListener('click',boardClick);$('heroes').addEventListener('click',e=>{if(e.target.closest('.hero.roll-ready')&&canRoll())roll()});$('heroes').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hero.roll-ready')&&canRoll()){e.preventDefault();roll()}});$('useMax').onclick=useMax;$('share').onclick=share;$('revive').onclick=()=>revive(false);$('settingsOpen').onclick=openSettings;s=load();if(s){if(expireIfNeeded()){}else if(s.notice){render();showDiscovery()}else if(s.gift){render();heartGift()}else if(s.result){render();ending(false)}else {check();if(s.result){render();ending()}else if(!outsideAlive()&&canRevive()){render();revive(true)}else if((s.roll&&s.left===0)||s.players[s.turn].hp===0||s.players[s.turn].inside){s.left=0;next()}else render()}}else welcome();
+document.addEventListener('pointerdown',prepareAudio,true);document.addEventListener('keydown',prepareAudio,true);document.addEventListener('click',e=>{prepareAudio();if(expireIfNeeded()){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener('visibilitychange',clockTick);window.addEventListener('pageshow',clockTick);window.addEventListener('pagehide',stopBell);setInterval(clockTick,250);clockTick();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();</script></body></html>
