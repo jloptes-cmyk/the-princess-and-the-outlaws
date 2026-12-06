@@ -141,9 +141,6 @@ body{background:radial-gradient(ellipse at 35% 10%,#faf3e3 0%,#e9dec4 70%,#dbccb
 .hero-die .die svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #533a2b55)}
 .hero-die.ready{background:#f5d789;border-color:#a57518;box-shadow:0 2px 4px #80551b55;animation:diceReady 2s ease-in-out infinite}
 .hero-die.ready:active{transform:scale(.92)}
-.hero-die{position:relative}
-.hero-die.ready{margin-bottom:11px}
-.hero-die .dice-hint{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(7px,.85vw,10px);line-height:1.05;font-weight:700;color:#594020;text-align:center;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.hero-die.ready{animation:none}}
 .hero-die:disabled{opacity:1;cursor:default}
 @keyframes diceReady{50%{box-shadow:0 0 0 3px #d8a62d55}}
@@ -564,7 +561,7 @@ $('cancel').onclick=close;
 }
 function canRoll(){return !!(s&&revealCell===-1&&!rolling&&!celebrating&&!s.roll&&!s.result&&!s.notice&&!s.gift&&s.players[s.turn].hp>0&&!s.players[s.turn].inside)}
 function heroCardStatus(a,i){if(a.inside)return 'Dentro del castillo';if(a.hp===0)return (isSolo()?"Necesitas el elixir de la vida":"Necesita elixir de la vida");if(s.result)return '';if(a.skipTurn&&!isSolo())return 'Pierde el próximo turno';if(i!==s.turn)return a.pos<0?'En la salida':'';if(rolling)return 'Tirando…';if(revealCell!==-1||s.notice||s.gift)return 'Descubriendo ficha…';if(!s.roll)return a.pos<0?'¡Toca tu tarjeta!':'Toca tu tarjeta o ficha';if(s.left)return (a.pos<0?'Elige el borde · ':'')+s.left+(s.left===1?' paso restante':' pasos restantes');return 'Fin del turno'}
-function heroDie(a,i){if(i!==s.turn||s.result||a.inside||a.hp===0)return '';const ready=canRoll();return '<span class="hero-die '+(ready?'ready':'')+'" aria-hidden="true"><span class="die" id="die">'+diceArt(rolling?1+Math.floor(Math.random()*6):s.roll)+'</span>'+(ready?'<span class="dice-hint">'+bilingual('Tirar dado','Roll dice')+'</span>':'')+'</span>'}
+function heroDie(a,i){if(i!==s.turn||s.result||a.inside||a.hp===0)return '';const ready=canRoll();return '<span class="hero-die '+(ready?'ready':'')+'" aria-hidden="true"><span class="die" id="die">'+diceArt(rolling?1+Math.floor(Math.random()*6):s.roll)+'</span>'+'</span>'}
 function beginTurnFocus(){
 clearTimeout(focusTimer);focusGame=s;focusTurn=s.turn;focusUntil=Date.now()+3000;
 focusTimer=setTimeout(()=>{focusUntil=0;document.querySelectorAll('#board .turn-arrow').forEach(el=>el.remove())},3000);
