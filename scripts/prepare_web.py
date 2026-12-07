@@ -10,7 +10,7 @@ CORE = ("index.html", "i18n.js", "sw.js", "manifest.webmanifest")
 ART = """
 archer archer-full thief thief-full blacksmith blacksmith-full edward roderic
 aleria brumark wolf bear pit dungeon forest mace horn provisions healing life
-castle-open castle-closed logo-es logo-es-transparent logo-en-transparent story-full ending-victory
+castle-open castle-closed logo-es-transparent logo-en-transparent story-full ending-victory
 ending-defeat bell
 """.split()
 ASSETS = ["assets/" + n + ".webp" for n in ART] + [

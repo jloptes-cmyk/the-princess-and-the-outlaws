@@ -18,13 +18,7 @@ if(lang==='en'){
  document.querySelectorAll('img.brand-image').forEach(el=>{
   if(el.dataset.logoClean===src)return;
   el.dataset.logoClean=src;
-  if(lang==='es'){
-   let triedFallback=false;
-   el.onerror=()=>{
-    if(!triedFallback){triedFallback=true;el.src='./assets/logo-es.webp';return}
-    el.hidden=true;if(el.nextElementSibling)el.nextElementSibling.hidden=false;
-   };
-  }
+  el.onerror=()=>{el.hidden=true;if(el.nextElementSibling)el.nextElementSibling.hidden=false;};
   el.src=src;
   el.style.visibility='';
  });
