@@ -13,7 +13,7 @@ if(lang==='en'){
  const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window);
  window.confirm=message=>nativeConfirm(tr(String(message)));
  window.alert=message=>nativeAlert(tr(String(message)));
-}function add(parent){if(!parent||parent.querySelector(':scope > .lang-choice'))return;const row=document.createElement('div');row.className='lang-choice';for(const [v,l] of [['es','Español'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(v===lang));b.disabled=v===lang;b.onclick=()=>chooseLanguage(v);row.append(b)}parent.append(row)}const PREBUILT_SPANISH_LOGO=false;
+}function add(parent){if(!parent||parent.querySelector(':scope > .lang-choice'))return;const row=document.createElement('div');row.className='lang-choice';for(const [v,l] of [['es','Español'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(v===lang));b.disabled=v===lang;b.onclick=()=>chooseLanguage(v);row.append(b)}parent.append(row)}const PREBUILT_SPANISH_LOGO=true;
 const logoCache=new Map();
 const LOGO_CACHE='outlawsBrandLogo-v1';
 async function cachedLogo(src){

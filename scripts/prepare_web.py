@@ -65,13 +65,15 @@ def main():
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
-        make_transparent(stage / "assets/logo-es.webp")
         path = stage / "i18n.js"
         js = path.read_text(encoding="utf-8")
         marker = "const PREBUILT_SPANISH_LOGO=false;"
-        if js.count(marker) != 1:
+        direct = "const PREBUILT_SPANISH_LOGO=true;"
+        if js.count(marker) == 1:
+            make_transparent(stage / "assets/logo-es.webp")
+            path.write_text(js.replace(marker, direct), encoding="utf-8")
+        elif js.count(direct) != 1:
             raise SystemExit("Unexpected logo build marker")
-        path.write_text(js.replace(marker, "const PREBUILT_SPANISH_LOGO=true;"), encoding="utf-8")
         (stage / ".generated-outlaws").touch()
         if DEST.exists():
             shutil.rmtree(DEST)
