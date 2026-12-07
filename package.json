@@ -1,0 +1,21 @@
+{
+  "name": "the-princess-and-the-outlaws",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "python scripts/prepare_web.py",
+    "android:add": "npm run build && cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/android": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

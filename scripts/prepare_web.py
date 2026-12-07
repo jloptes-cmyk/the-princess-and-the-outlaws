@@ -31,6 +31,13 @@ def main():
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)
+        # Native WebView serves local bundled files; a PWA service worker is unnecessary.
+        index = stage / "index.html"
+        html = index.read_text(encoding="utf-8")
+        registration = "if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});"
+        if html.count(registration) != 1:
+            raise SystemExit("Unexpected service worker registration")
+        index.write_text(html.replace(registration, "// Native bundle: service worker disabled."), encoding="utf-8")
         (stage / ".generated-outlaws").touch()
         if DEST.exists():
             shutil.rmtree(DEST)
