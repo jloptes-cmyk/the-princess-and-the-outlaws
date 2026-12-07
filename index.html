@@ -333,9 +333,50 @@ body{background:radial-gradient(ellipse at 35% 10%,#faf3e3 0%,#e9dec4 70%,#dbccb
 .welcome-story .story-picture{display:block;width:100%;max-width:520px;height:auto;max-height:none;object-fit:contain;margin:0 auto 10px;border:0;border-radius:0;mask-image:none;-webkit-mask-image:none;clip-path:none}
 .welcome-story .story-picture[hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:540px){.welcome-story .story-picture{max-width:340px}}
+
+/* Small-screen readability: preserve the square board and give unused width to the side panels. */
+@media(orientation:landscape) and (min-width:600px) and (max-height:540px){
+ main{--safe-left:max(8px,env(safe-area-inset-left));--safe-right:max(8px,env(safe-area-inset-right));--safe-top:max(8px,env(safe-area-inset-top));--safe-bottom:max(8px,env(safe-area-inset-bottom));--board-size:min(calc(100dvh - var(--safe-top) - var(--safe-bottom) - 4px),calc((100vw - var(--safe-left) - var(--safe-right) - 14px)/1.85));padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);grid-template-columns:minmax(0,1fr) minmax(0,var(--board-size)) minmax(0,1.15fr);gap:5px}
+ .left-panel,.right-panel{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom));justify-content:safe center;scrollbar-width:thin}
+ .hero{grid-template-areas:"avatar dice" "name name" "player player" "health health" "state state";min-width:0}
+ .hero b,.hero .player-name{font-size:11px;line-height:1.15;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .hero small{font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+ .hero .hp{font-size:12px;max-width:100%}
+ .hero-die{width:30px;height:30px}
+ .settings-trigger,.controls .btn{min-height:36px}
+ #message,.castle-status{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+ .mission{container-type:inline-size}
+ :is(#goals,#usableItems) .goal{aspect-ratio:auto;min-height:44px;height:auto;gap:2px}
+ :is(#goals,#usableItems) .goal>span>.art-icon{width:min(66cqw,32px);height:min(66cqw,32px)}
+ :is(#goals,#usableItems) .goal small{font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+ .castle-tile strong,.castle-tile small{font-size:9px;line-height:1.1}
+}
+@container (max-width:185px){
+ :is(#goals,#usableItems){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:portrait) and (max-width:360px){
+ .hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"avatar name dice" "avatar player dice" "health health health" "state state state";column-gap:3px;padding:4px}
+ .hero b,.hero .player-name{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+ .hero small{font-size:10px;overflow-wrap:anywhere}
+ .hero-die{width:30px;height:30px}
+ .missionhead{font-size:15px}
+}
+@media(orientation:portrait),(max-width:599px){
+ .settings-trigger{min-height:40px}
+ :is(#goals,#usableItems) .goal small{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+}
+@media(prefers-reduced-motion:reduce){
+ #board.turn-focus .tile.current:not(.landing-reveal),#board.turn-focus .tile .token.active-token:not(.dead),.turn-arrow{animation:none}
+}
 </style><script src="./i18n.js?v=13" defer></script></head><body><main><aside class="left-panel" aria-label="Personajes y turno"><header><small>AVENTURA COOPERATIVA</small><h1 class="game-logo"><img class="brand-image" src="./assets/logo-es-transparent.webp" alt="La princesa y los forajidos" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>La princesa y<br>los forajidos</span></h1><p>Rescate en Aleria</p></header><section class="player-area" aria-label="Personajes"><div id="heroes"></div><div class="turn clock-only"><div class="game-clock" id="gameClock" hidden><span id="clockIcon"></span><div><small>Tiempo restante</small><strong id="clockValue" role="timer" aria-live="off">25:00</strong></div><span class="clock-bar"><i id="clockBar"></i></span></div></div><div id="message" role="status" aria-live="polite"></div><div class="controls"><button class="btn share" id="share">Compartir vida</button></div></section></aside><div class="frame"><div id="board" aria-label="Tablero de 10 por 10 con castillo central"></div></div><aside class="right-panel" aria-label="Objetivos de la aventura"><div class="menu-area"><button type="button" class="settings-trigger" id="settingsOpen" aria-label="Menú" title="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menú</span></button></div><section class="mission" id="mission"><div class="missionhead"><span id="missionTitle">Nuestra misión</span><span id="progress">0/17</span></div><div class="bar"><i id="bar"></i></div><div id="goals"></div><div id="castleStatus" class="castle-status" role="status"></div><section id="usableReserve" class="usable-reserve" hidden aria-label="Objetos para utilizar"><h3>Objetos para utilizar</h3><div id="usableItems"><button type="button" class="goal done" id="useMax" hidden aria-label="Usar Elixir curativo"></button><button type="button" class="goal done" id="revive" hidden aria-label="Usar elixir de la vida"></button></div></section></section><span id="storage" hidden>Partida guardada en este dispositivo</span></aside></main><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div><div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-label="Celebración del castillo" hidden></div><div id="clockWarning" role="status" aria-live="polite" aria-atomic="true" hidden></div><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),KEY='outlaws-v1';const heroes=[['Princesa','👸','#ae467b'],['Arquero','🏹','#397d60'],['Ladrona','🗡️','#986024'],['Herrero','🔨','#485c78']];const types={meadow:['🌿','Pradera',61],heart:['❤️','Provisiones',5],rock:['🪨','Mazmorras',5],swamp:['🌳','Bosque maldito',3],rat:['🐺','Lobo salvaje',2],sand:['🕳️','Foso oculto',2],fire:['🔥','Incendio',2],vizzini:['🍷','Veneno',1],machine:['🐻','Oso adiestrado',1],max:['🧪','Elixir curativo',1],cart:['🛒','Carreta',1],cloak:['🧥','Capa',1],sword:['⚔️','Espada',1],torch:['🕯️','Antorcha',1],horse:['🐎','Caballo',1],pill:['✨','Elixir de la vida',1],kiss:['📯','Cuerno de llamada',1],mace:['🔨','Maza de pinchos',1],key:['🗝️','Llave',1]};const goals=['rock','rock','rock','rock','rock','swamp','swamp','swamp','cart','cloak','sword','torch','horse','pill','kiss','mace','key'],danger=['rat','sand','fire','vizzini','machine'],dice=['⚀','⚁','⚂','⚃','⚄','⚅'],edges=Array.from({length:100},(_,i)=>i).filter(i=>i<10||i>=90||i%10===0||i%10===9);const castleCells=new Set([43,44,45,46,53,54,55,56]);let s=null,rolling=false,castlePainted=false,celebrating=false,celebrationTimer=null,revealCell=-1,revealTimer=null,focusGame=null,focusTurn=-1,focusUntil=0,focusTimer=null;
 let audioCtx=null,soundPrefs={step:true,effects:true};
+const activeSoundNodes={step:new Set(),effects:new Set()},soundGeneration={step:0,effects:0};
+function soundChannel(kind){return kind==='step'?'step':'effects'}
+function trackSound(kind,node,cleanup){const group=activeSoundNodes[soundChannel(kind)];const record={node,cleanup};group.add(record);node.onended=()=>{if(group.delete(record))cleanup()}}
+function stopSoundChannel(channel){soundGeneration[channel]++;const group=activeSoundNodes[channel];for(const record of group){group.delete(record);try{record.node.stop()}catch(e){}try{record.cleanup()}catch(e){}}}
+function stopAllSounds(){stopBell();stopSoundChannel('step');stopSoundChannel('effects')}
+
 const BELL_FILES={bell:'./assets/bell-warning.mp3','final-bell':'./assets/bell-defeat.mp3'};
 let bellGeneration=0,bellKind=null,bellNodes=[],bellBufferContext=null;
 const bellBuffers=new Map();
@@ -377,7 +418,7 @@ function playBell(kind){
 try{const legacy=localStorage.getItem('outlaws-sound')!=='off';for(const k of ['step','effects']){const v=localStorage.getItem('outlaws-sound-'+k);soundPrefs[k]=v===null?legacy:v!=='off'}}catch(e){}
 function soundAllowed(kind){return soundPrefs[kind==='step'?'step':'effects']}
 function syncSound(){document.querySelectorAll('[data-sound]').forEach(b=>{const k=b.dataset.sound,on=soundPrefs[k],label=k==='step'?'Sonido de movimiento':'Sonido de efectos';b.innerHTML=(on&&k==='step'?'':uiIcon(on?'music':'muted')+' ')+label+(on?' · Activado':' · Desactivado');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Silenciar ':'Activar ')+label.toLowerCase());b.title=(on?'Silenciar ':'Activar ')+label.toLowerCase()})}
-function toggleSound(k){if(k!=='step'&&k!=='effects')return;soundPrefs[k]=!soundPrefs[k];if(k==='effects'&&!soundPrefs[k])stopBell();try{localStorage.setItem('outlaws-sound-'+k,soundPrefs[k]?'on':'off')}catch(e){}syncSound();if(soundPrefs[k])playSound(k==='step'?'step':'good')}
+function toggleSound(k){if(k!=='step'&&k!=='effects')return;soundPrefs[k]=!soundPrefs[k];if(!soundPrefs[k]){stopSoundChannel(k);if(k==='effects')stopBell();}try{localStorage.setItem('outlaws-sound-'+k,soundPrefs[k]?'on':'off')}catch(e){}syncSound();if(soundPrefs[k])playSound(k==='step'?'step':'good')}
 function prepareAudio(){
 if(!soundPrefs.step&&!soundPrefs.effects)return null;
 try{
@@ -393,8 +434,9 @@ if(!soundAllowed(kind))return;
 if(kind==='bell'||kind==='final-bell'){playBell(kind);return}
 try{
 const ctx=prepareAudio();if(!ctx)return;
+const channel=soundChannel(kind),generation=soundGeneration[channel];
 function schedule(){
-if(!soundAllowed(kind)||ctx.state!=='running')return;
+if(generation!==soundGeneration[channel]||!soundAllowed(kind)||ctx.state!=='running')return;
 const good=kind==='good',notes=good?[[523.25,0,.15],[659.25,.11,.16],[783.99,.22,.18],[1046.5,.34,.35]]:[[392,.065,.28],[311.13,.415,.28],[261.63,.765,.52]];
 const start=ctx.currentTime+.025;
 if(kind==='timeout'){
@@ -404,7 +446,7 @@ for(const [hz,offset,duration,level] of notes){
 const t=start+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
 osc.type='triangle';osc.frequency.setValueAtTime(hz,t);
 gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.045);gain.gain.setValueAtTime(level*.85,t+duration*.64);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);trackSound(kind,osc,()=>{osc.disconnect();gain.disconnect()});
 }
 return;
 }
@@ -420,7 +462,7 @@ for(const [hz,offset,duration,level] of voices){
 const t=start+.075+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
 osc.type='triangle';osc.frequency.setValueAtTime(hz,t);
 gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.025);gain.gain.setValueAtTime(level*.8,t+duration*.60);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);trackSound(kind,osc,()=>{osc.disconnect();gain.disconnect()});
 }
 return;
 }
@@ -429,7 +471,7 @@ const length=Math.floor(ctx.sampleRate*.038),buffer=ctx.createBuffer(1,length,ct
 for(let j=0;j<length;j++){const t=j/ctx.sampleRate;samples[j]=((Math.random()*2-1)*.55+Math.sin(2*Math.PI*520*t)*.45)*Math.exp(-t*115)}
 const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),volume=ctx.createGain();
 source.buffer=buffer;filter.type='lowpass';filter.frequency.value=1350;volume.gain.value=.095;
-source.connect(filter);filter.connect(volume);volume.connect(ctx.destination);source.start(start);source.onended=()=>{source.disconnect();filter.disconnect();volume.disconnect()};return;
+source.connect(filter);filter.connect(volume);volume.connect(ctx.destination);source.start(start);trackSound(kind,source,()=>{source.disconnect();filter.disconnect();volume.disconnect()});return;
 }
 for(const [hz,offset,duration] of notes){
 const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset;
@@ -437,7 +479,7 @@ osc.type=good?'sine':'triangle';osc.frequency.setValueAtTime(hz,t);
 gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(good?.16:.15,t+.025);
 if(!good){gain.gain.setValueAtTime(.15,t+duration-.085)}
 gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);trackSound(kind,osc,()=>{osc.disconnect();gain.disconnect()});
 }
 }
 if(ctx.state==='running')schedule();else ctx.resume().then(schedule).catch(()=>{});
@@ -699,6 +741,6 @@ function ending(playDefeat=true){stopBell();const win=s.result==='win';open('<se
 document.addEventListener('click',e=>{if(e.target.closest('[data-fullscreen]'))toggleFullscreen();const soundButton=e.target.closest('[data-sound]');if(soundButton)toggleSound(soundButton.dataset.sound)});document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);syncFullscreen();syncSound();$('clockIcon').innerHTML=uiIcon('time');$('share').innerHTML=art('heart')+' Compartir vida';document.querySelectorAll('details .simple-rules').forEach(el=>el.innerHTML=illustratedRules(el.innerHTML));
 function boardClick(e){const b=e.target.closest('button[data-i]');if(!b||b.disabled)return;const i=Number(b.dataset.i);if(b.dataset.rollHere==='true'){if(canRoll()&&s.players[s.turn].pos===i)roll();return}move(i)}
 $('board').addEventListener('click',boardClick);$('heroes').addEventListener('click',e=>{if(e.target.closest('.hero.roll-ready')&&canRoll())roll()});$('heroes').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hero.roll-ready')&&canRoll()){e.preventDefault();roll()}});$('useMax').onclick=useMax;$('share').onclick=share;$('revive').onclick=()=>revive(false);$('settingsOpen').onclick=openSettings;s=load();if(s){if(expireIfNeeded()){}else if(s.notice){render();showDiscovery()}else if(s.gift){render();heartGift()}else if(s.result){render();ending(false)}else {check();if(s.result){render();ending()}else if(!outsideAlive()&&canRevive()){render();revive(true)}else if((s.roll&&s.left===0)||s.players[s.turn].hp===0||s.players[s.turn].inside){s.left=0;next()}else render()}}else welcome();
-document.addEventListener('pointerdown',prepareAudio,true);document.addEventListener('keydown',prepareAudio,true);document.addEventListener('click',e=>{prepareAudio();if(expireIfNeeded()){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener('visibilitychange',clockTick);window.addEventListener('pageshow',clockTick);window.addEventListener('pagehide',stopBell);setInterval(clockTick,250);clockTick();
+document.addEventListener('pointerdown',prepareAudio,true);document.addEventListener('keydown',prepareAudio,true);document.addEventListener('click',e=>{prepareAudio();if(expireIfNeeded()){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener('visibilitychange',clockTick);window.addEventListener('pageshow',clockTick);window.addEventListener('pagehide',stopAllSounds);setInterval(clockTick,250);clockTick();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();</script></body></html>
