@@ -13,53 +13,20 @@ if(lang==='en'){
  const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window);
  window.confirm=message=>nativeConfirm(tr(String(message)));
  window.alert=message=>nativeAlert(tr(String(message)));
-}function add(parent){if(!parent||parent.querySelector(':scope > .lang-choice'))return;const row=document.createElement('div');row.className='lang-choice';for(const [v,l] of [['es','Español'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(v===lang));b.disabled=v===lang;b.onclick=()=>chooseLanguage(v);row.append(b)}parent.append(row)}const PREBUILT_SPANISH_LOGO=true;
-const logoCache=new Map();
-const LOGO_CACHE='outlawsBrandLogo-v1';
-async function cachedLogo(src){
- let cache=null,key=null;
- try{if('caches' in window){cache=await caches.open(LOGO_CACHE);key=new URL(src,location.href);key.searchParams.set('transparent','1');const hit=await cache.match(key.href);if(hit){const data=await hit.text();if(data.startsWith('data:image/png;base64,'))return data}}}catch(e){cache=null}
- const data=await generateTransparentLogo(src);
- if(cache&&key){try{await cache.put(key.href,new Response(data,{headers:{'Content-Type':'text/plain'}}))}catch(e){}}
- return data;
-}
-function transparentLogo(src){
- if(!logoCache.has(src))logoCache.set(src,cachedLogo(src).catch(error=>{logoCache.delete(src);throw error}));
- return logoCache.get(src);
-}
-function generateTransparentLogo(src){
- return new Promise((resolve,reject)=>{
-  const original=new Image();
-  original.onload=()=>{try{
-   const w=original.naturalWidth,h=original.naturalHeight,c=document.createElement('canvas');
-   c.width=w;c.height=h;
-   const ctx=c.getContext('2d',{willReadFrequently:true});
-   ctx.drawImage(original,0,0);
-   const pixels=ctx.getImageData(0,0,w,h),d=pixels.data,n=w*h;
-   const seen=new Uint8Array(n),queue=new Int32Array(n);
-   let head=0,tail=0;
-   function visit(p){if(seen[p])return;seen[p]=1;const i=p*4;if(d[i+3]===0||Math.max(d[i],d[i+1],d[i+2])<=44)queue[tail++]=p;}
-   for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x);}
-   for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1);}
-   while(head<tail){const p=queue[head++],x=p%w;d[p*4+3]=0;if(x>0)visit(p-1);if(x<w-1)visit(p+1);if(p>=w)visit(p-w);if(p<n-w)visit(p+w);}
-   ctx.putImageData(pixels,0,0);
-   resolve(c.toDataURL('image/png'));
-  }catch(err){reject(err)}};
-  original.onerror=reject;original.src=src;
- });
-}
-function fixBrandImages(){
- const src=lang==='en'?'./assets/logo-en-transparent.webp':'./assets/logo-es.webp';
+}function add(parent){if(!parent||parent.querySelector(':scope > .lang-choice'))return;const row=document.createElement('div');row.className='lang-choice';for(const [v,l] of [['es','Español'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(v===lang));b.disabled=v===lang;b.onclick=()=>chooseLanguage(v);row.append(b)}parent.append(row)}function fixBrandImages(){
+ const src=lang==='en'?'./assets/logo-en-transparent.webp':'./assets/logo-es-transparent.webp';
  document.querySelectorAll('img.brand-image').forEach(el=>{
   if(el.dataset.logoClean===src)return;
   el.dataset.logoClean=src;
-  el.style.visibility='hidden';
-  if(lang==='en'||PREBUILT_SPANISH_LOGO){
-   el.src=src;
-   el.style.visibility='';
-   return;
+  if(lang==='es'){
+   let triedFallback=false;
+   el.onerror=()=>{
+    if(!triedFallback){triedFallback=true;el.src='./assets/logo-es.webp';return}
+    el.hidden=true;if(el.nextElementSibling)el.nextElementSibling.hidden=false;
+   };
   }
-  transparentLogo(src).then(url=>{el.src=url;el.style.visibility='';},()=>{el.src=src;el.style.visibility='';});
+  el.src=src;
+  el.style.visibility='';
  });
 }
 function translate(){fixBrandImages();add(document.querySelector('header'));add(document.querySelector('.welcome'));if(lang!=='en')return;document.title='The Princess and the Outlaws';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.parentElement||n.parentElement.closest('script,style,.player-name,.lang-choice,input,textarea'))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}document.querySelectorAll('[title],[aria-label],[placeholder],[alt]').forEach(el=>{for(const a of ['title','aria-label','placeholder','alt']){if(el.hasAttribute(a)){let v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}}})}let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;translate()})};translate();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']})})();
